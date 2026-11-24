@@ -1,27 +1,36 @@
 # V1.0 implementation plan
 
-## Entry criteria
+## Phase status
 
-1. Completed in Phase 1. Received and profiled the original CSVs.
-2. Completed in Phase 1. Documented the schema, joins and Mermaid entity-relationship diagram.
-3. Obtain project owner approval to begin V1.0 implementation.
+1. Phase 1 completed source profiling, the data dictionary and the entity-relationship diagram.
+2. Phase 2 defines five reusable Codex Skills and [integration contracts](skill-workflow.md).
+3. Begin Phase 3 implementation after project owner approval.
 
 ## Implementation sequence
 
-1. Configure a reproducible local Python environment and pin the Pandas dependencies. Document installation and execution.
-2. Build reusable CSV loading and validation around the verified schemas. Check required columns, types, nullability, key uniqueness and reference integrity. Keep raw inputs immutable, quarantine invalid rows, and deduplicate exact repeats. Fail or quarantine conflicting identifiers with an explicit policy. Use the clean file for validation only.
-3. Agree on analytical questions and metric definitions based on available grain, units and currency. Implement the approved analyses as reusable Pandas functions with a documented local entry point.
-4. Create reusable AI Skills for the approved workflows. Specify inputs, invocation steps, validation prerequisites and output formats. Require computed evidence for reported figures.
-5. Test representative inputs, schema drift, key violations and join expansion. Verify that a clean checkout can reproduce outputs locally with the same inputs and that raw file checksums remain unchanged.
-6. Update the README, development log and changelog with reproducibility instructions and known limitations. Prepare the local V1.0 release for review.
+1. Create a reproducible local Python environment and pin Pandas and Excel reader dependencies. Document installation and execution.
+2. Implement CSV and Excel ingestion, schema mapping, profiling and cleaning. Check required columns, types, keys, nullability, domain rules and relationship cardinality. Preserve originals, log changes and reconcile accepted rows, exact duplicates and quarantined rows. Use the supplied clean baseline as a validation fixture.
+3. Implement approved KPIs as reusable Pandas functions using the metric definitions and stable evidence identifiers. Provide a local entry point and export the documented artifacts.
+4. Build a local Streamlit dashboard with Plotly. Keep metric calculation and validation in the shared Python layer.
+5. Test representative CSV and Excel inputs, schema drift, key violations, currency handling, missing or zero denominators, joins, re-runs and source checksum preservation. Document verified commands and limitations for release review.
+
+## Planned dashboard
+
+| Capability | Intended behavior |
+| --- | --- |
+| File upload | Accept CSV and Excel locally, with explicit table and sheet selection. Preserve the uploaded source bytes and isolate run outputs. |
+| Schema mapping | Preview headers, declare canonical mappings and required fields, resolve ambiguous columns and surface parse or key errors. |
+| Interactive filters | Filter by period, country, store, channel, item type and currency when mapped. Display active scope and preserve consistent KPI denominators. |
+| Financial KPIs | Display eligible revenue, cost, gross profit, margin, AOV and supporting order counts. Surface missing inputs and unavailable ratios. Use Plotly for validated comparisons and trends. |
+| Data quality monitoring | Display rules, score coverage, duplicates, orphans and quarantine counts for the current run. Show source and configuration fingerprints. |
 
 ## Acceptance criteria
 
-- A clean checkout can run the documented validation and analysis workflow locally.
-- Calculations trace to verified columns, source grain and documented metric definitions.
-- Skills can repeat the same workflow and cite its computed evidence.
-- Raw CSVs match their intake checksums.
-- The README identifies the data as synthetic and the project as unaffiliated with IKEA.
+- Documented validation and analytics commands work locally from a clean checkout.
+- KPI values trace to verified sources, canonical fields, filters and metric definitions.
+- Skills consume or produce the documented evidence for repeatable runs.
+- Dashboard views agree with exported artifacts at matching filter scope and currency.
+- Raw source files match their intake checksums.
+- Project documentation identifies synthetic provenance and independence from IKEA.
 
 SQL and DuckDB, a custom MCP server, Power BI and an analytics agent belong to later roadmap versions.
-

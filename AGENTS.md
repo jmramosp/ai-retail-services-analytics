@@ -6,6 +6,9 @@
 - Base schema and relationship claims on evidence. Mark inferred types, keys and relationships as candidates until validated.
 - Record technical decisions and their rationale in DEVELOPMENT-LOG.md. Record notable changes in CHANGELOG.md.
 - Use local tools. Paid APIs and cloud services are outside scope.
-- Keep work within V1.0. Wait for explicit approval before implementing analytical scripts or Skills.
+- Keep work within V1.0. Phase 2 authorizes the five reusable Skills. Wait for project owner approval before starting Phase 3 or implementing the analytical pipeline and dashboard.
 - Obtain explicit approval before any GitHub push.
 - Report computed results only when backed by reproducible analysis of the supplied data.
+
+- Keep project Skills in `.agents/skills/`. Use the shared contracts in `docs/skill-workflow.md` for interoperable workflows.
+- Use declared currency and FX policies. Report unsupported metrics as unavailable with the reason.

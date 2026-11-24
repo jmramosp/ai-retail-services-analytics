@@ -16,3 +16,14 @@
 - Documented raw line_id as a logical key with duplicate physical rows. Modeled the item relationship as intended and recorded the 100 observed orphans. Recorded actual and intended cardinalities separately.
 - Reserved the baseline for validation. Planned quarantine and deduplication on the raw input so later analyses can account for exclusions.
 - Kept Phase 1 limited to documentation, source intake and repository setup. V1.0 implementation remains subject to owner approval.
+
+
+## 2026-11-24 — Phase 2 reusable Skills
+
+- Created the Skill entry points in Codex's project discovery path, `.agents/skills/`, and retired the empty root Skill placeholder. Each Skill has one manifest. Routed KPI definitions and templates through Skill-local references.
+- Designed independent Skill inputs with semantic mapping and optional rule configuration. Defined shared Markdown, CSV and JSON artifacts so future Python code and the dashboard can exchange evidence using the same field definitions.
+- Chose a reproducible quality score based on evaluated row-check pairs. Kept coverage and blocking issues visible. Required deterministic dispositions and row reconciliation for cleaning.
+- Defined comparable KPI scopes, currency isolation and verified FX prerequisites. Used evidence IDs to connect executive findings to input metrics and quality checks.
+- Planned Streamlit and Plotly as local presentation layers over the future Pandas contracts. Phase 2 delivers workflow instructions and specifications.
+- The local branch is main with no configured upstream. A read-only Git remote probe failed in this terminal with a Schannel credential error. A read-only connector comparison confirmed that remote main still points to the published Phase 1 commit 62cce74, distinct from local main at 3d1ab2d. Phase 2 remains local pending publication approval.
+- The standard Skill validator passed for all five manifests. Verified 18 relative documentation links and all five source checksums. The local Codex app-server discovery probe could not resolve its home directory, so discovery was checked against the documented path and manifest format.
