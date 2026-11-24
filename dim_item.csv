@@ -1,0 +1,152 @@
+item_id,item_type,category,item_name,list_price_eur,unit_cost_eur
+I001,Product,Living room,Living room item 1,703.34,363.0
+I002,Product,Living room,Living room item 2,411.82,222.12
+I003,Product,Living room,Living room item 3,776.98,471.97
+I004,Product,Living room,Living room item 4,636.71,368.02
+I005,Product,Living room,Living room item 5,111.93,47.88
+I006,Product,Living room,Living room item 6,878.79,630.5
+I007,Product,Living room,Living room item 7,692.19,514.03
+I008,Product,Living room,Living room item 8,713.88,335.87
+I009,Product,Living room,Living room item 9,141.46,87.63
+I010,Product,Living room,Living room item 10,421.84,193.66
+I011,Product,Living room,Living room item 11,352.59,233.42
+I012,Product,Living room,Living room item 12,836.29,435.91
+I013,Product,Living room,Living room item 13,590.16,387.97
+I014,Product,Living room,Living room item 14,745.8,508.43
+I015,Product,Living room,Living room item 15,415.77,289.67
+I016,Product,Living room,Living room item 16,227.7,104.47
+I017,Product,Living room,Living room item 17,512.49,384.25
+I018,Product,Living room,Living room item 18,85.52,43.01
+I019,Product,Living room,Living room item 19,750.04,325.12
+I020,Product,Living room,Living room item 20,579.55,359.17
+I021,Product,Living room,Living room item 21,689.54,381.68
+I022,Product,Living room,Living room item 22,338.44,243.25
+I023,Product,Living room,Living room item 23,874.51,621.75
+I024,Product,Living room,Living room item 24,807.02,431.09
+I025,Product,Living room,Living room item 25,707.19,539.62
+I026,Product,Bedroom,Bedroom item 1,171.82,90.16
+I027,Product,Bedroom,Bedroom item 2,384.04,232.51
+I028,Product,Bedroom,Bedroom item 3,54.17,27.74
+I029,Product,Bedroom,Bedroom item 4,140.35,106.24
+I030,Product,Bedroom,Bedroom item 5,552.78,264.92
+I031,Product,Bedroom,Bedroom item 6,600.91,262.1
+I032,Product,Bedroom,Bedroom item 7,774.66,446.7
+I033,Product,Bedroom,Bedroom item 8,274.14,213.08
+I034,Product,Bedroom,Bedroom item 9,308.96,228.94
+I035,Product,Bedroom,Bedroom item 10,386.25,266.32
+I036,Product,Bedroom,Bedroom item 11,167.79,124.28
+I037,Product,Bedroom,Bedroom item 12,121.34,89.99
+I038,Product,Bedroom,Bedroom item 13,391.05,237.28
+I039,Product,Bedroom,Bedroom item 14,196.99,105.14
+I040,Product,Bedroom,Bedroom item 15,542.45,378.59
+I041,Product,Bedroom,Bedroom item 16,360.98,237.6
+I042,Product,Bedroom,Bedroom item 17,669.49,371.24
+I043,Product,Bedroom,Bedroom item 18,566.21,257.06
+I044,Product,Bedroom,Bedroom item 19,263.65,181.61
+I045,Product,Bedroom,Bedroom item 20,669.16,344.27
+I046,Product,Bedroom,Bedroom item 21,647.72,490.49
+I047,Product,Bedroom,Bedroom item 22,322.23,163.29
+I048,Product,Bedroom,Bedroom item 23,244.9,113.68
+I049,Product,Bedroom,Bedroom item 24,552.35,397.25
+I050,Product,Bedroom,Bedroom item 25,129.01,61.3
+I051,Product,Kitchen,Kitchen item 1,127.95,62.0
+I052,Product,Kitchen,Kitchen item 2,14.34,9.12
+I053,Product,Kitchen,Kitchen item 3,474.29,348.53
+I054,Product,Kitchen,Kitchen item 4,402.26,197.4
+I055,Product,Kitchen,Kitchen item 5,426.05,226.54
+I056,Product,Kitchen,Kitchen item 6,470.63,329.38
+I057,Product,Kitchen,Kitchen item 7,280.76,216.15
+I058,Product,Kitchen,Kitchen item 8,345.56,207.43
+I059,Product,Kitchen,Kitchen item 9,92.48,43.63
+I060,Product,Kitchen,Kitchen item 10,77.57,32.97
+I061,Product,Kitchen,Kitchen item 11,404.36,203.26
+I062,Product,Kitchen,Kitchen item 12,287.95,134.6
+I063,Product,Kitchen,Kitchen item 13,343.49,228.06
+I064,Product,Kitchen,Kitchen item 14,461.35,214.0
+I065,Product,Kitchen,Kitchen item 15,384.48,231.56
+I066,Product,Kitchen,Kitchen item 16,336.61,225.51
+I067,Product,Kitchen,Kitchen item 17,339.93,213.88
+I068,Product,Kitchen,Kitchen item 18,189.33,93.14
+I069,Product,Kitchen,Kitchen item 19,28.18,19.99
+I070,Product,Kitchen,Kitchen item 20,267.66,181.35
+I071,Product,Lighting,Lighting item 1,38.47,26.39
+I072,Product,Lighting,Lighting item 2,66.01,30.84
+I073,Product,Lighting,Lighting item 3,129.18,60.01
+I074,Product,Lighting,Lighting item 4,41.22,31.08
+I075,Product,Lighting,Lighting item 5,16.28,9.17
+I076,Product,Lighting,Lighting item 6,47.96,25.34
+I077,Product,Lighting,Lighting item 7,49.69,29.61
+I078,Product,Lighting,Lighting item 8,101.99,67.17
+I079,Product,Lighting,Lighting item 9,87.1,66.55
+I080,Product,Lighting,Lighting item 10,119.31,62.41
+I081,Product,Lighting,Lighting item 11,102.33,77.05
+I082,Product,Lighting,Lighting item 12,65.71,28.19
+I083,Product,Lighting,Lighting item 13,123.59,76.61
+I084,Product,Lighting,Lighting item 14,31.71,20.56
+I085,Product,Lighting,Lighting item 15,11.23,5.14
+I086,Product,Storage,Storage item 1,45.12,21.23
+I087,Product,Storage,Storage item 2,291.72,166.54
+I088,Product,Storage,Storage item 3,190.13,145.99
+I089,Product,Storage,Storage item 4,72.9,46.26
+I090,Product,Storage,Storage item 5,205.41,155.27
+I091,Product,Storage,Storage item 6,69.4,49.24
+I092,Product,Storage,Storage item 7,281.56,165.63
+I093,Product,Storage,Storage item 8,184.0,129.26
+I094,Product,Storage,Storage item 9,158.6,67.63
+I095,Product,Storage,Storage item 10,127.59,58.6
+I096,Product,Storage,Storage item 11,255.81,183.82
+I097,Product,Storage,Storage item 12,151.11,106.81
+I098,Product,Storage,Storage item 13,44.18,22.26
+I099,Product,Storage,Storage item 14,56.02,34.23
+I100,Product,Storage,Storage item 15,385.14,245.78
+I101,Product,Storage,Storage item 16,364.35,266.84
+I102,Product,Storage,Storage item 17,282.89,180.23
+I103,Product,Storage,Storage item 18,113.69,64.64
+I104,Product,Storage,Storage item 19,387.98,215.21
+I105,Product,Storage,Storage item 20,313.71,179.86
+I106,Product,Textiles,Textiles item 1,73.1,47.86
+I107,Product,Textiles,Textiles item 2,47.69,34.92
+I108,Product,Textiles,Textiles item 3,30.86,18.0
+I109,Product,Textiles,Textiles item 4,14.16,7.21
+I110,Product,Textiles,Textiles item 5,90.75,45.85
+I111,Product,Textiles,Textiles item 6,48.3,33.26
+I112,Product,Textiles,Textiles item 7,24.22,17.29
+I113,Product,Textiles,Textiles item 8,34.07,15.6
+I114,Product,Textiles,Textiles item 9,60.03,26.65
+I115,Product,Textiles,Textiles item 10,21.79,13.81
+I116,Product,Textiles,Textiles item 11,86.38,40.83
+I117,Product,Textiles,Textiles item 12,77.06,55.24
+I118,Product,Textiles,Textiles item 13,73.35,39.0
+I119,Product,Textiles,Textiles item 14,46.05,21.73
+I120,Product,Textiles,Textiles item 15,64.59,48.54
+I121,Product,Dining,Dining item 1,298.29,143.06
+I122,Product,Dining,Dining item 2,330.18,172.52
+I123,Product,Dining,Dining item 3,55.96,26.6
+I124,Product,Dining,Dining item 4,216.67,100.01
+I125,Product,Dining,Dining item 5,35.18,15.04
+I126,Product,Dining,Dining item 6,254.59,112.0
+I127,Product,Dining,Dining item 7,174.98,84.49
+I128,Product,Dining,Dining item 8,85.09,37.37
+I129,Product,Dining,Dining item 9,65.15,41.23
+I130,Product,Dining,Dining item 10,300.01,199.52
+I131,Product,Dining,Dining item 11,97.74,54.9
+I132,Product,Dining,Dining item 12,463.68,247.83
+I133,Product,Dining,Dining item 13,296.81,178.57
+I134,Product,Dining,Dining item 14,183.23,134.67
+I135,Product,Dining,Dining item 15,301.59,219.08
+I136,Product,Bathroom,Bathroom item 1,10.59,4.61
+I137,Product,Bathroom,Bathroom item 2,239.85,116.41
+I138,Product,Bathroom,Bathroom item 3,123.16,62.22
+I139,Product,Bathroom,Bathroom item 4,196.77,100.31
+I140,Product,Bathroom,Bathroom item 5,25.27,15.81
+I141,Product,Bathroom,Bathroom item 6,124.23,70.79
+I142,Product,Bathroom,Bathroom item 7,125.22,54.81
+I143,Product,Bathroom,Bathroom item 8,234.77,130.18
+I144,Product,Bathroom,Bathroom item 9,145.07,88.28
+I145,Product,Bathroom,Bathroom item 10,121.0,55.25
+I146,Service,Home delivery,Home delivery,49.0,35.28
+I147,Service,Furniture assembly,Furniture assembly,89.0,39.04
+I148,Service,Kitchen planning,Kitchen planning,39.0,29.36
+I149,Service,Kitchen installation,Kitchen installation,499.0,227.38
+I150,Service,Click and collect,Click and collect,9.0,6.51
+I151,Service,Furniture removal,Furniture removal,59.0,43.95
