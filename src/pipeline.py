@@ -12,7 +12,7 @@ import pandas as pd
 from src.analytics.kpi_calculator import calculate_kpis
 from src.cleaning.data_cleaner import clean_tables
 from src.config import load_sources
-from src.ingestion.data_loader import load_table
+from src.ingestion.data_loader import load_table, numeric_token
 from src.profiling.data_profiler import profile_table
 from src.transformation.data_transformer import financial_value, transform_fact
 from src.validation.data_validator import CHECK_FIELDS, ISSUE_FIELDS, validate_tables
@@ -94,7 +94,14 @@ def run_pipeline(config_path: Path, output_dir: Path) -> dict:
     counts = {name: {"input": len(table.frame), "accepted": len(cleaned.accepted[name]),
                      "duplicates": len(cleaned.duplicates[name]), "quarantine": len(cleaned.quarantine[name])}
               for name, table in tables.items()}
-    raw = tables[analytics["fact"]].frame
+    raw_table = tables[analytics["fact"]]
+    raw = raw_table.frame
+    if raw_table.source.decimal_separator != "." or raw_table.source.thousands_separator is not None:
+        raw = raw.copy()
+        for field in ("quantity", "unit_price", "unit_cost", "discount"):
+            column = analytics["fields"].get(field)
+            if column in raw:
+                raw[column] = raw[column].map(lambda value: numeric_token(value, raw_table.source))
     reconciliation = {"record_counts": counts,
                       "financial_by_currency": _reconcile_finance(raw, fact, cleaned, analytics),
                       "financial_basis": "Diagnostic raw values include computable signed quantities and duplicates. "

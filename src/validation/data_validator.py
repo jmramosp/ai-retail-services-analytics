@@ -10,7 +10,7 @@ import numpy as np
 import pandas as pd
 
 from src.config import load_sources
-from src.ingestion.data_loader import LoadedTable, load_table
+from src.ingestion.data_loader import LoadedTable, load_table, numeric_token
 
 
 @dataclass
@@ -105,7 +105,8 @@ def _validate_fields(table: LoadedTable, rules: dict, report: QualityReport) -> 
         domain = domains.get(name, {})
         date_format = domain.get("format", "%Y-%m-%d")
         kind = table.source.types.get(name, "string")
-        converted, valid = _convert(values, kind, date_format)
+        inputs = values.map(lambda value: numeric_token(value, table.source)) if kind in {"integer", "decimal"} else values
+        converted, valid = _convert(inputs, kind, date_format)
         if name in table.source.types:
             report.record(table, f"type.{name}", [name], "ERROR", "Review the original value",
                           ~valid, score=True)

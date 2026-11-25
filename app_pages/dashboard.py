@@ -1,5 +1,6 @@
 """Streamlit page renderers."""
 import hashlib
+from dataclasses import replace
 import json
 from io import BytesIO
 from zipfile import BadZipFile
@@ -9,6 +10,7 @@ import plotly.express as px
 import streamlit as st
 from openpyxl.utils.exceptions import InvalidFileException
 
+from components.reader_controls import reader_controls
 from components.dashboard_ui import kpi_cards, label, render_chart, reset_filters
 from services.dashboard_data import Upload, metrics, preview, run_dataset, schema, worksheet_names
 
@@ -46,7 +48,7 @@ def home():
 
 def upload_page():
     st.title("Data Upload")
-    st.caption("CSV uses UTF-8 and comma delimiters. XLSX requires a worksheet. Maximum 20 MiB per file and 40 MiB per run.")
+    st.caption("CSV reader settings support multiple encodings and delimiters. XLSX requires a worksheet. Maximum 20 MiB per file and 40 MiB per run.")
     layout = st.radio("Dataset layout", ("Single transaction table", "Four related tables"), horizontal=True)
     mode = "single" if layout.startswith("Single") else "related"
     uploads, mappings = {}, {}
@@ -64,10 +66,10 @@ def upload_page():
             try:
                 sheets = worksheet_names(draft)
                 sheet = st.selectbox("Worksheet", sheets, key=f"sheet:{name}:{identity}") if sheets else None
-                draft = Upload(draft.filename, draft.content, sheet)
+                draft = reader_controls(replace(draft, sheet=sheet), f"retail:{name}:{identity}:{sheet}")
                 slot = (mode, name)
                 current_slots.add(slot)
-                key = (identity, sheet)
+                key = (identity, sheet, tuple(draft.reader_options().items()))
                 entry = previews.get(slot)
                 if entry is None or entry[0] != key:
                     entry = (key, *preview(draft))
@@ -78,7 +80,9 @@ def upload_page():
                 ready = False
                 continue
             uploads[name] = draft
-            st.caption(f"{profile['rows']:,} rows · {profile['columns']} columns")
+            st.caption(f"{profile['rows']:,} rows · {profile['columns']} columns · {profile['parser']}")
+            for warning in profile["ingestion_warnings"]:
+                st.warning(warning)
             st.dataframe(table, hide_index=True, width="stretch")
             st.dataframe([{"Column": column, "Detected type": evidence["candidate_type"] or "Unknown",
                            "Missing": evidence["missing_count"]}

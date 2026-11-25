@@ -5,7 +5,7 @@ from dataclasses import dataclass, replace
 
 import pandas as pd
 
-from src.ingestion.data_loader import LoadedTable
+from src.ingestion.data_loader import LoadedTable, normalize_header, numeric_token
 from src.validation.data_validator import _convert, _missing, validate_tables
 
 
@@ -27,7 +27,7 @@ def clean_tables(tables: dict[str, LoadedTable], rules: dict) -> CleanResult:
     duplicates = {}
     for name, table in tables.items():
         frame = table.frame.copy()
-        headers = [re.sub(r"[^\w]+", "_", col.strip()).strip("_").lower() for col in frame]
+        headers = [normalize_header(col) for col in frame]
         if "" in headers or len(set(headers)) != len(headers) or "source_ordinal" in headers:
             raise ValueError(f"{name}: ambiguous or reserved normalized header")
         for source_header, mapped, new in zip(table.source_headers, frame.columns, headers):
@@ -89,9 +89,12 @@ def clean_tables(tables: dict[str, LoadedTable], rules: dict) -> CleanResult:
                 continue
             original = frame[col]
             domain = rules.get(name, {}).get("domains", {}).get(col, {})
-            values, _ = _convert(original.mask(_missing(original)), kind, domain.get("format", "%Y-%m-%d"))
+            inputs = original.mask(_missing(original))
+            if kind in {"integer", "decimal"}:
+                inputs = inputs.map(lambda value: numeric_token(value, table.source))
+            values, _ = _convert(inputs, kind, domain.get("format", "%Y-%m-%d"))
             if kind == "decimal":
-                values = original.map(lambda value: Decimal(str(value)) if not pd.isna(value)
+                values = inputs.map(lambda value: Decimal(str(value)) if not pd.isna(value)
                                       and str(value).strip() else None)
             dtype = {"string": "string", "integer": "Int64"}.get(kind)
             if dtype:

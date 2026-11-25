@@ -55,3 +55,17 @@
 - Adapted CSV and XLSX uploads into the existing Phase 3 configuration and runner. Kept the existing pipeline and source datasets unchanged. Used temporary per-run files, explicit worksheet selection and file limits.
 - Preserved accepted data and quality evidence per session. Used Phase 3 metrics for dashboard charts and cards and kept currencies separate. Kept whole-dataset quality counts independent of analytical filters.
 - Verified 26 pytest cases including all 20 Phase 3 regressions, CSV and XLSX uploads, related-table references, session isolation, chart and KPI consistency, and seven-page navigation on the synthetic sample. Verified Streamlit loopback startup and all five original SHA-256 hashes.
+
+## 2026-11-25 — Enhancement 4E.2 flexible ingestion
+
+- Preserved the established Retail reader defaults. Added strict decoding, an explicit precedence for encoding suggestions, rectangular delimiter detection and configurable CSV and XLSX header rows.
+- Stored resolved settings on the loaded table. Reused the same numeric normalization for profiling, declared validation, cleaning and financial diagnostics while retaining original values for incident evidence.
+- Kept the Streamlit controls for the integration checkpoint. Added focused tests for encodings, delimiters, ambiguous and ragged records, locale-sensitive input, leading-zero identifiers and multiple worksheets.
+- Verified 34 pytest cases. Retail KPI and reconciliation files matched the Phase 3 baseline byte for byte and all five original source hashes were unchanged.
+
+## 2026-11-25 — Flexible ingestion enhancement 4E.3 to 4E.8
+
+- Added a sixth Skill and a runtime metadata contract. Kept observed, inferred and user-confirmed fields distinct. Captured header mappings, typed views, configured Retail joins and derived measure inputs.
+- Reused the shared reader in both session workflows and left Retail business rules in the existing analytical pipeline. Generic tables remain independent, and numerical aggregation requires unit compatibility.
+- Added generic charting, quality and exploration pages, metadata editing and CSV, XLSX and JSON export. Scoped all active upload data and confirmations to the session.
+- Passed 46 tests, including Retail dashboard regressions, generic multi-sheet inputs, currency isolation, metadata exports and session navigation. Retail KPI and reconciliation outputs matched the Phase 3 baseline byte for byte. All five raw source hashes were unchanged. Verified the Skill manifest and linked reference with local structural checks.

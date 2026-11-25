@@ -21,6 +21,7 @@ Open the repository in Codex. Mention the Skill by name and provide the input, o
 
 | Skill | Example request |
 | --- | --- |
+| [Data dictionary](.agents/skills/data-dictionary/SKILL.md) | `$data-dictionary Generate a dictionary for the Orders worksheet and export JSON for review.` |
 | [Data quality](.agents/skills/data-quality/SKILL.md) | `$data-quality Profile sales.xlsx, sheet Sales. Check Order ID completeness and write to outputs/quality.` |
 | [Data cleaning](.agents/skills/data-cleaning/SKILL.md) | `$data-cleaning Map Order ID to order_id in sales.xlsx and log invalid records in outputs/clean.` |
 | [Retail analytics](.agents/skills/retail-analytics/SKILL.md) | `$retail-analytics Calculate monthly revenue from validated lines by currency and save to outputs/kpis.` |
@@ -30,6 +31,7 @@ Open the repository in Codex. Mention the Skill by name and provide the input, o
 ## Documentation
 
 - [Interactive dashboard](docs/dashboard.md)
+- [Data Dictionary and column lineage](docs/metadata.md)
 - [Data dictionary](docs/data-dictionary.md)
 - [Data model](docs/data-model.md)
 - [Skill workflow and integration contracts](docs/skill-workflow.md)
@@ -57,3 +59,5 @@ The run produces quality reports, accepted and quarantined records, an analytica
 ```
 
 Select **Use sample data** on Home or map CSV and XLSX uploads under **Data Upload**. Review quality and reconciliation before exploring business results.
+
+Use **Analytics mode** to switch between Retail Analytics and Generic Analytics. Both modes offer a Data Dictionary and column lineage.

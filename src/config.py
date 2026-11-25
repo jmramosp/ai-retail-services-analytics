@@ -17,6 +17,22 @@ class Source:
     columns: dict[str, str] = field(default_factory=dict)
     types: dict[str, str] = field(default_factory=dict)
     primary_key: tuple[str, ...] = ()
+    header_row: int = 1
+    decimal_separator: str = "."
+    thousands_separator: str | None = None
+
+    def validate_reader(self) -> None:
+        """Reject invalid input settings before parsing."""
+        if not isinstance(self.delimiter, str) or not (
+                self.delimiter == "auto" or len(self.delimiter) == 1 and self.delimiter not in "\r\n"):
+            raise ValueError(f"{self.name}: delimiter must be one character or auto")
+        if type(self.header_row) is not int or self.header_row < 1:
+            raise ValueError(f"{self.name}: header_row must be a positive integer")
+        if self.decimal_separator not in {".", ","}:
+            raise ValueError(f"{self.name}: decimal separator must be a period or comma")
+        if self.thousands_separator not in {None, ".", ",", " ", "\u00a0", "\u202f", "'"} or (
+                self.thousands_separator == self.decimal_separator):
+            raise ValueError(f"{self.name}: invalid or overlapping thousands separator")
 
 
 def load_sources(path: Path) -> list[Source]:
@@ -33,8 +49,7 @@ def load_sources(path: Path) -> list[Source]:
             source = Source(**options)
             if not source.name.strip() or not source.grain.strip():
                 raise ValueError("table name and grain must be nonempty")
-            if len(source.delimiter) != 1:
-                raise ValueError(f"{source.name}: delimiter must be one character")
+            source.validate_reader()
             for values in (source.columns, source.types):
                 if not isinstance(values, dict) or any(
                     not isinstance(k, str) or not isinstance(v, str) or not v.strip()

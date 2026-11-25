@@ -10,7 +10,7 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m streamlit run app.py
 ```
 
-Open the local address shown in the terminal. Use **Home → Use sample data** for the bundled synthetic case. **Data Upload** accepts UTF-8 comma-separated CSV files and explicitly selected XLSX sheets. Each file is limited to 20 MiB, the combined upload to 40 MiB, and an expanded XLSX workbook to 100 MiB. Excel formulas use cached cell values.
+Open the local address shown in the terminal. Use **Home → Use sample data** for the bundled synthetic case. **Data Upload** accepts configurable CSV formats and explicitly selected XLSX sheets. Each file is limited to 20 MiB, the combined upload to 40 MiB, and an expanded XLSX workbook to 100 MiB. Excel formulas use cached cell values.
 
 ## Pages
 
@@ -43,3 +43,13 @@ Uploaded files and pipeline artifacts are temporarily materialized in isolated p
 ```
 
 Tests cover upload and mapping, XLSX sheet selection, failed replacement, session isolation, sample processing, navigation, global filters, and chart and KPI agreement. Dashboard tests require the dashboard dependencies.
+
+## Retail and Generic Analytics
+
+Use **Analytics mode** to switch between the established Retail workflow and the domain-neutral workspace. Each mode retains its own active dataset state during the session.
+
+Both upload workflows use the shared reader options: encoding, delimiter, header row and numeric locale. XLSX uses explicit worksheet selection. In Generic mode, select multiple sheets or files to load each rectangle as an independent table. Export the Data Dictionary when you need to retain descriptions and confirmations. See [Data Dictionary and column lineage](metadata.md) for the schema and export policy.
+
+**Generic Data Quality** shows profiles, exact duplicates, missing and distinct values, numeric distributions and category or date counts. **Generic Data Explorer** provides column selection, text filters, sorting and CSV export. **Dynamic Chart Builder** accepts bar, line, scatter, histogram, box, table and KPI-card displays. Grouped charts and KPI cards support sum, count, distinct count, average, minimum, maximum and median. Use date granularity on date dimensions. For numerical aggregates, confirm compatible units and optionally select a currency or unit column. Mixed units must be grouped separately and rows without unit labels cannot enter that aggregate. Generic analysis applies no Retail business rules or inferred joins.
+
+The loader expects rectangular data and one header row per table. There is no macro execution, external transfer or persistent upload storage. Original files are untouched. Formula cells use stored values when available. Legacy encoding detection cannot prove the intended character set. Numeric statistics in Generic mode use Pandas numeric types and are exploratory. Use the Retail analytical pipeline for its established Decimal calculations.
