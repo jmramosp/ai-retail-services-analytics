@@ -48,3 +48,10 @@
 - Built a many-to-one analytical fact. Retained Decimal money values and generated currency-scoped KPIs with metric evidence and unavailable statuses.
 - Reconciled source, accepted, duplicate and quarantine counts. Compared accepted line keys and financial inputs with the separate clean fixture and verified original hashes.
 - Added reproducibility, data preservation, normalization, relationship, finance and currency tests. The 20-case suite passed. Prepared the pull request draft for review. Git publication requires separate approval.
+
+## Phase 4 — Interactive analytics dashboard
+
+- Implemented seven Streamlit pages using shared filters, Plotly components and a session-local dataset model.
+- Adapted CSV and XLSX uploads into the existing Phase 3 configuration and runner. Kept the existing pipeline and source datasets unchanged. Used temporary per-run files, explicit worksheet selection and file limits.
+- Preserved accepted data and quality evidence per session. Used Phase 3 metrics for dashboard charts and cards and kept currencies separate. Kept whole-dataset quality counts independent of analytical filters.
+- Verified 26 pytest cases including all 20 Phase 3 regressions, CSV and XLSX uploads, related-table references, session isolation, chart and KPI consistency, and seven-page navigation on the synthetic sample. Verified Streamlit loopback startup and all five original SHA-256 hashes.

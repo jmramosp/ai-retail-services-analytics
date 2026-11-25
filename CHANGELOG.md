@@ -17,3 +17,5 @@
 - Added configurable data quality rules, row-level findings, coverage scoring and validation tests.
 
 - Added audit-ready cleaning, analytical facts, deterministic KPIs, reconciliation and the end-to-end Python pipeline.
+
+- Added the Streamlit dashboard, Plotly charts, session-local uploads, global filters, analytical exports and dashboard tests.
