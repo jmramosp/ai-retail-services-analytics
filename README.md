@@ -2,7 +2,7 @@
 
 A portfolio project for IKEA-inspired retail and service operations across Europe. The supplied datasets are synthetic. This project is independent of and unaffiliated with IKEA.
 
-Phase 1 profiles the five supplied CSVs and documents their schema and relationships. Phase 2 provides reusable Codex Skills. Phase 3 adds the local Python processing and analytics pipeline. The dashboard is planned for V1.0.
+Phase 1 profiles the five supplied CSVs and documents their schema and relationships. Phase 2 provides reusable Codex Skills. Phase 3 adds the local Python processing and analytics pipeline. Phase 4 adds an interactive local Streamlit dashboard.
 
 ## Repository layout
 
@@ -29,6 +29,7 @@ Open the repository in Codex. Mention the Skill by name and provide the input, o
 
 ## Documentation
 
+- [Interactive dashboard](docs/dashboard.md)
 - [Data dictionary](docs/data-dictionary.md)
 - [Data model](docs/data-model.md)
 - [Skill workflow and integration contracts](docs/skill-workflow.md)
@@ -47,3 +48,12 @@ Checkpoint 3.2 adds a local CSV and XLSX reader and a descriptive profiling comm
 ```
 
 The run produces quality reports, accepted and quarantined records, an analytical fact, KPIs and reconciliation evidence. See [Python pipeline](docs/python-pipeline.md) for installation, tests and limitations.
+
+## Launch the dashboard
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-dashboard.txt
+.\.venv\Scripts\python.exe -m streamlit run app.py
+```
+
+Select **Use sample data** on Home or map CSV and XLSX uploads under **Data Upload**. Review quality and reconciliation before exploring business results.
