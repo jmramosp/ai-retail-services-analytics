@@ -2,7 +2,7 @@
 
 A portfolio project for IKEA-inspired retail and service operations across Europe. The supplied datasets are synthetic. This project is independent of and unaffiliated with IKEA.
 
-Phase 1 profiles the five supplied CSVs and documents their schema and relationships. Phase 2 provides reusable Codex Skills. The local Python pipeline and dashboard are planned for V1.0.
+Phase 1 profiles the five supplied CSVs and documents their schema and relationships. Phase 2 provides reusable Codex Skills. Phase 3 adds the local Python processing and analytics pipeline. The dashboard is planned for V1.0.
 
 ## Repository layout
 
@@ -11,8 +11,8 @@ Phase 1 profiles the five supplied CSVs and documents their schema and relations
 | `data/raw/` | Project source CSVs, preserved byte for byte |
 | `data/source/` | Original dataset README and generator retained for provenance |
 | `docs/` | Dataset inventory, data model and V1.0 implementation plan |
-| `src/` | Reserved for Python code after approval |
-| `tests/` | Reserved for validation and regression tests |
+| `src/` | Python processing and analytics modules |
+| `tests/` | Automated component and pipeline tests |
 | `.agents/skills/` | Reusable Codex Skills and supporting references |
 
 ## Invoke a Skill
@@ -35,3 +35,15 @@ Open the repository in Codex. Mention the Skill by name and provide the input, o
 - [V1.0 implementation plan](docs/v1-implementation-plan.md)
 - [Development log](DEVELOPMENT-LOG.md)
 - [Changelog](CHANGELOG.md)
+
+## Python ingestion, profiling and validation
+
+Checkpoint 3.2 adds a local CSV and XLSX reader and a descriptive profiling command. Checkpoint 3.3 adds configurable quality checks and a row-level issue ledger. See [Python pipeline](docs/python-pipeline.md) for setup, execution and test instructions.
+
+## Run the full local pipeline
+
+```powershell
+.\.venv\Scripts\python.exe -m src.pipeline --config config/retail_synthetic.json --output-dir outputs/pipeline-review
+```
+
+The run produces quality reports, accepted and quarantined records, an analytical fact, KPIs and reconciliation evidence. See [Python pipeline](docs/python-pipeline.md) for installation, tests and limitations.

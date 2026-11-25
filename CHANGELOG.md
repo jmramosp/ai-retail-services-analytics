@@ -11,3 +11,9 @@
 - Five reusable Codex Skills for data quality, cleaning, analytics, executive reporting and portfolio documentation.
 - KPI definitions, executive report template, portfolio README outline and a Mermaid workflow with artifact contracts.
 - V1.0 plan for a local Streamlit and Plotly dashboard.
+
+- Added configurable CSV and XLSX ingestion, descriptive profiling, source fingerprints and checkpoint tests.
+
+- Added configurable data quality rules, row-level findings, coverage scoring and validation tests.
+
+- Added audit-ready cleaning, analytical facts, deterministic KPIs, reconciliation and the end-to-end Python pipeline.
