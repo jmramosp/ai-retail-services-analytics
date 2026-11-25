@@ -27,3 +27,24 @@
 - Planned Streamlit and Plotly as local presentation layers over the future Pandas contracts. Phase 2 delivers workflow instructions and specifications.
 - The local branch is main with no configured upstream. A read-only Git remote probe failed in this terminal with a Schannel credential error. A read-only connector comparison confirmed that remote main still points to the published Phase 1 commit 62cce74, distinct from local main at 3d1ab2d. Phase 2 remains local pending publication approval.
 - The standard Skill validator passed for all five manifests. Verified 18 relative documentation links and all five source checksums. The local Codex app-server discovery probe could not resolve its home directory, so discovery was checked against the documented path and manifest format.
+
+## 2026-11-25 — Phase 3.2 ingestion and profiling
+
+- Adopted a JSON source catalog and separate ingestion and profiling modules. Kept source paths configurable and based on the catalog location.
+- Used the standard CSV reader to retain original field text and reject ragged records. Used openpyxl in read-only mode for explicit worksheets and preserved the stored cell types.
+- Fingerprinted the exact bytes used for parsing. Indexed data records by one-based ordinal and kept descriptive findings separate from Phase 3.3 scoring and validation.
+- Reserved a fresh output directory per run. Kept the clean reference outside operational input and recorded reproducible commands in docs/python-pipeline.md.
+- Ran nine pytest cases successfully. Profiled 70,540 operational records across four tables. Sales lines had 100 exact repeats, 200 rows belonging to repeated key groups and 100 missing prices. Verified all five raw SHA-256 hashes before and after the run.
+
+## 2026-11-25 — Phase 3.3 data quality validation
+
+- Implemented the data-quality Skill contract with declared field, domain and relationship checks. Recorded exact copies, repeated key membership and conflicting key groups separately.
+- Evaluated checks on suitable row populations and preserved blocked and skipped coverage. Used the existing synthetic business rules and kept date bounds available as configuration rather than assuming the observed date coverage is a business limit.
+- Verified 14 pytest cases and profiled quality on all 70,540 operational records. Recorded 400 errors, 100 warnings and 200 informational entries, with 500 failed scored evaluations and no blocked checks. The five original file hashes matched before and after execution.
+
+## 2026-11-25 — Phase 3.4 to 3.8 implementation and review
+
+- Partitioned source rows deterministically, audited mappings and value changes, and propagated rejected parent references through repeated validation.
+- Built a many-to-one analytical fact. Retained Decimal money values and generated currency-scoped KPIs with metric evidence and unavailable statuses.
+- Reconciled source, accepted, duplicate and quarantine counts. Compared accepted line keys and financial inputs with the separate clean fixture and verified original hashes.
+- Added reproducibility, data preservation, normalization, relationship, finance and currency tests. The 20-case suite passed. Prepared the pull request draft for review. Git publication requires separate approval.

@@ -1,0 +1,248 @@
+{
+  "tables": [
+    {
+      "name": "dim_store",
+      "path": "../data/raw/dim_store.csv",
+      "grain": "One store",
+      "types": {
+        "store_id": "string",
+        "country": "string",
+        "store_name": "string",
+        "market_currency": "string"
+      },
+      "primary_key": [
+        "store_id"
+      ]
+    },
+    {
+      "name": "dim_item",
+      "path": "../data/raw/dim_item.csv",
+      "grain": "One catalog item",
+      "types": {
+        "item_id": "string",
+        "item_type": "string",
+        "category": "string",
+        "item_name": "string",
+        "list_price_eur": "decimal",
+        "unit_cost_eur": "decimal"
+      },
+      "primary_key": [
+        "item_id"
+      ]
+    },
+    {
+      "name": "orders",
+      "path": "../data/raw/orders.csv",
+      "grain": "One order",
+      "types": {
+        "order_id": "string",
+        "order_date": "date",
+        "store_id": "string",
+        "channel": "string",
+        "customer_segment": "string"
+      },
+      "primary_key": [
+        "order_id"
+      ]
+    },
+    {
+      "name": "sales_lines_raw",
+      "path": "../data/raw/sales_lines_raw.csv",
+      "grain": "One recorded order-line observation",
+      "types": {
+        "line_id": "string",
+        "order_id": "string",
+        "item_id": "string",
+        "quantity": "integer",
+        "unit_price_eur": "decimal",
+        "unit_cost_eur": "decimal",
+        "discount_rate": "decimal"
+      },
+      "primary_key": [
+        "line_id"
+      ]
+    }
+  ],
+  "quality": {
+    "dim_store": {
+      "required": [
+        "store_id",
+        "country",
+        "store_name",
+        "market_currency"
+      ]
+    },
+    "dim_item": {
+      "required": [
+        "item_id",
+        "item_type",
+        "category",
+        "item_name",
+        "list_price_eur",
+        "unit_cost_eur"
+      ],
+      "domains": {
+        "item_type": {
+          "allowed": [
+            "Product",
+            "Service"
+          ]
+        },
+        "list_price_eur": {
+          "min": 0
+        },
+        "unit_cost_eur": {
+          "min": 0
+        }
+      }
+    },
+    "orders": {
+      "required": [
+        "order_id",
+        "order_date",
+        "store_id",
+        "channel",
+        "customer_segment"
+      ],
+      "domains": {
+        "channel": {
+          "allowed": [
+            "Online",
+            "Store"
+          ]
+        },
+        "customer_segment": {
+          "allowed": [
+            "Business",
+            "Consumer"
+          ]
+        }
+      },
+      "foreign_keys": [
+        {
+          "id": "store",
+          "columns": [
+            "store_id"
+          ],
+          "parent": "dim_store",
+          "parent_columns": [
+            "store_id"
+          ]
+        }
+      ]
+    },
+    "sales_lines_raw": {
+      "required": [
+        "line_id",
+        "order_id",
+        "item_id",
+        "quantity",
+        "unit_price_eur",
+        "unit_cost_eur",
+        "discount_rate"
+      ],
+      "domains": {
+        "quantity": {
+          "min": 1
+        },
+        "unit_price_eur": {
+          "min": 0
+        },
+        "unit_cost_eur": {
+          "min": 0
+        },
+        "discount_rate": {
+          "min": 0,
+          "max": 1
+        }
+      },
+      "foreign_keys": [
+        {
+          "id": "order",
+          "columns": [
+            "order_id"
+          ],
+          "parent": "orders",
+          "parent_columns": [
+            "order_id"
+          ]
+        },
+        {
+          "id": "item",
+          "columns": [
+            "item_id"
+          ],
+          "parent": "dim_item",
+          "parent_columns": [
+            "item_id"
+          ]
+        }
+      ]
+    }
+  },
+  "analytics": {
+    "fact": "sales_lines_raw",
+    "currency": "EUR",
+    "reference": "../data/raw/sales_lines_clean.csv",
+    "fields": {
+      "quantity": "quantity",
+      "unit_price": "unit_price_eur",
+      "unit_cost": "unit_cost_eur",
+      "discount": "discount_rate"
+    },
+    "joins": [
+      {
+        "table": "orders",
+        "keys": [
+          "order_id"
+        ],
+        "fields": [
+          "order_date",
+          "store_id",
+          "channel",
+          "customer_segment"
+        ]
+      },
+      {
+        "table": "dim_store",
+        "keys": [
+          "store_id"
+        ],
+        "fields": [
+          "country",
+          "market_currency"
+        ]
+      },
+      {
+        "table": "dim_item",
+        "keys": [
+          "item_id"
+        ],
+        "fields": [
+          "item_type",
+          "category"
+        ]
+      }
+    ],
+    "groupings": [
+      [
+        "country"
+      ],
+      [
+        "store_id"
+      ],
+      [
+        "category"
+      ],
+      [
+        "month"
+      ],
+      [
+        "item_type"
+      ],
+      [
+        "channel"
+      ]
+    ]
+  }
+}
