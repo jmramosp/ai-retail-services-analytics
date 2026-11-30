@@ -19,3 +19,7 @@
 - Added audit-ready cleaning, analytical facts, deterministic KPIs, reconciliation and the end-to-end Python pipeline.
 
 - Added the Streamlit dashboard, Plotly charts, session-local uploads, global filters, analytical exports and dashboard tests.
+
+- Added configurable delimiter, encoding, header-row and numeric locale options to ingestion with resolved parser metadata.
+
+- Added Generic Analytics, shared ingestion controls, configurable charts, the Data Dictionary Skill, editable metadata and lineage exports.

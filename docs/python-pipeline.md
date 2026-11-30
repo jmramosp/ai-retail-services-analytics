@@ -66,3 +66,11 @@ Revenue sums quantity × unit price × (1 − discount). Cost sums quantity × u
 Financial reconciliation separates calculable raw values, duplicate contributions, quarantine contributions and processed totals by currency. The raw diagnostic includes computable signed quantities. Missing financial inputs and invalid discounts are tracked as unavailable for the affected measure. The supplied clean reference validates accepted line keys and the four monetary input fields. It never supplies replacement records or prices.
 
 The project Skills guide design and evidence review. The Python runtime calls Python functions. The data-quality and data-cleaning Skills inform validation and cleaning. Retail-analytics informs joins, KPI definitions and currency policy. Executive-report and github-documentation inform evidence presentation and repository documentation.
+
+## Flexible source options
+
+The catalog can set `encoding`, `delimiter`, `header_row`, `decimal_separator` and `thousands_separator` per table. Existing configurations retain their UTF-8-with-optional-BOM, comma and first-row defaults. A CSV delimiter may be selected manually or resolved from comma, semicolon, tab and pipe. A rectangular single-column file produces an explicit notice. Ambiguous or ragged multi-column layouts require an explicit choice. Auto decoding checks for a UTF-8 BOM, then tries strict UTF-8 and Windows-1252 before falling back to Latin-1 with a notice. Windows-1252 and Latin-1 cannot always be distinguished from bytes alone. The profile records resolved settings and notices.
+
+CSV header rows are one-based logical records, while XLSX header rows are one-based worksheet rows. Each worksheet is a separate table with an explicit sheet name. Merged headers, irregular report blocks and formulas without cached values require source preparation. Openpyxl reads stored values without executing formulas.
+
+Localized numbers are interpreted only for profiling or downstream numeric fields. The raw cells, source headers, source ordinals and file bytes are preserved. Mixed parseability is reported in the profile. Leading-zero integer-like values are kept as text candidates unless a business schema explicitly requires numeric interpretation. Numeric parsing validates grouping before removing thousands separators. Both Streamlit upload modes expose these reader settings.
