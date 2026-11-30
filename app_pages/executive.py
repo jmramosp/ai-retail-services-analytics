@@ -1,5 +1,5 @@
 import streamlit as st
 
-from app_pages.dashboard import analysis_page
+from app_pages.dashboard import executive_dashboard
 
-analysis_page("Executive Overview", *st.session_state["analysis_scope"])
+executive_dashboard(*st.session_state["analysis_scope"])

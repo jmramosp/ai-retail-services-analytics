@@ -46,10 +46,30 @@ Tests cover upload and mapping, XLSX sheet selection, failed replacement, sessio
 
 ## Retail and Generic Analytics
 
-Use **Analytics mode** to switch between the established Retail workflow and the domain-neutral workspace. Each mode retains its own active dataset state during the session.
+Retail is the primary workflow. Use **Advanced Analytics** in the sidebar to open the domain-neutral workspace. Retail and Generic pages retain separate active datasets during the session.
 
-Both upload workflows use the shared reader options: encoding, delimiter, header row and numeric locale. XLSX uses explicit worksheet selection. In Generic mode, select multiple sheets or files to load each rectangle as an independent table. Export the Data Dictionary when you need to retain descriptions and confirmations. See [Data Dictionary and column lineage](metadata.md) for the schema and export policy.
+**Data Management** groups Retail quality, dictionary, lineage and explorer pages. Generic quality, explorer, charts, dictionary and lineage live under **Advanced Analytics**. Retail filters are preserved when visiting advanced pages. Both upload workflows use the shared reader options: encoding, delimiter, header row and numeric locale. XLSX uses explicit worksheet selection. In Generic mode, select multiple sheets or files to load each rectangle as an independent table. Export the Data Dictionary when you need to retain descriptions and confirmations. See [Data Dictionary and column lineage](metadata.md) for the schema and export policy.
 
 **Generic Data Quality** shows profiles, exact duplicates, missing and distinct values, numeric distributions and category or date counts. **Generic Data Explorer** provides column selection, text filters, sorting and CSV export. **Dynamic Chart Builder** accepts bar, line, scatter, histogram, box, table and KPI-card displays. Grouped charts and KPI cards support sum, count, distinct count, average, minimum, maximum and median. Use date granularity on date dimensions. For numerical aggregates, confirm compatible units and optionally select a currency or unit column. Mixed units must be grouped separately and rows without unit labels cannot enter that aggregate. Generic analysis applies no Retail business rules or inferred joins.
 
 The loader expects rectangular data and one header row per table. There is no macro execution, external transfer or persistent upload storage. Original files are untouched. Formula cells use stored values when available. Legacy encoding detection cannot prove the intended character set. Numeric statistics in Generic mode use Pandas numeric types and are exploratory. Use the Retail analytical pipeline for its established Decimal calculations.
+
+## Process and reuse a Retail upload
+
+In **Data Upload**, choose the layout, upload the source tables and review mapping suggestions, reader settings and KPI field coverage. Confirm replacement if a dataset is already active. **Process Data & Generate Dashboard** invokes the existing validated pipeline. The app activates the new dataset and opens **Executive Dashboard** after processing succeeds. A failed load or a result with zero accepted transaction lines leaves the previous dataset active. Partial acceptance retains quality and quarantine evidence for review in **Data Quality**.
+
+Use **Download mapping profile** to save a versioned JSON file. It contains the layout, role-to-header mappings, worksheet names, reader settings and declared transaction currency. It excludes source records, file paths and source filenames. Header and worksheet names can still be sensitive. To reuse it, select the matching layout and choose **Reuse a mapping profile → Apply mapping profile**. Upload the new data and review the restored settings and missing headers before processing. Profiles are downloaded only on request and retained in the current browser session when imported.
+
+## Executive Dashboard
+
+The Retail destination groups Executive Overview, Sales Performance, Profitability, Products & Stores and Time Analysis in one dashboard. The Business view selector renders the selected section. All sections use the same active Retail filters and existing KPI calculations. Financial charts and highlights remain separated by transaction currency.
+
+The overview summarizes eligible revenue and ranks available countries, categories and stores using the filtered metrics. Highlights report values and ties without inferring causes. Products & Stores ranks revenue and gross profit where item and store identifiers exist. Time Analysis groups dated lines into calendar months, quarters or years and reports excluded undated lines. Year-over-year growth and units sold stay unavailable pending approved rules for comparable periods and the treatment of returns and services.
+
+## Local data handling and publication review
+
+The tracked sample CSVs are synthetic. Streamlit binds to loopback, disables usage telemetry and keeps active results in session state. Upload processing materializes temporary files locally. The CLI writes artifacts to its chosen output directory. The repository ignores local environments, .env files, work folders and outputs. No application credentials are required.
+
+Quality counts and reconciliation aggregates are designed for review. Even aggregate results can be sensitive for real business data. Row-level explorer, quarantine, issue and transformation downloads intentionally retain source values. Retail profile exports can include example values. The CLI manifest can contain configured paths, and terminal errors can include diagnostic file context. Dictionary and mapping exports exclude input rows but can disclose user-entered descriptions, file basenames, sheet names or headers. Review and redact artifacts before distributing them.
+
+The public-release prep scan covered all locally available Git refs and checked filenames and recognizable credential signatures. No matching credential signatures or tracked environment or output artifacts were found by these checks. The history contains one distinct commit author address outside the GitHub noreply domain and a simulated Windows path in a test. Review author disclosure and rerun a comprehensive history and artifact scan before making the repository public. This local app has no production authentication or deployment hardening.

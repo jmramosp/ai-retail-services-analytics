@@ -64,7 +64,7 @@ class QualityReport:
 
 
 def _missing(column: pd.Series) -> pd.Series:
-    return column.isna() | column.map(lambda v: isinstance(v, str) and not v.strip())
+    return column.isna() | column.map(lambda v: isinstance(v, str) and not v.strip()).astype(bool)
 
 
 def _convert(values: pd.Series, kind: str, date_format: str) -> tuple[pd.Series, pd.Series]:
@@ -72,7 +72,7 @@ def _convert(values: pd.Series, kind: str, date_format: str) -> tuple[pd.Series,
         return values, values.map(lambda v: isinstance(v, str)).astype(bool)
     if kind in {"decimal", "integer"}:
         numbers = pd.to_numeric(values, errors="coerce")
-        valid = np.isfinite(numbers) & ~values.map(lambda v: isinstance(v, (bool, np.bool_)))
+        valid = np.isfinite(numbers) & ~values.map(lambda v: isinstance(v, (bool, np.bool_))).astype(bool)
         if kind == "integer":
             valid &= numbers.mod(1).eq(0)
         return numbers, valid

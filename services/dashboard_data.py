@@ -120,6 +120,79 @@ def schema(mode: str) -> dict:
             for table in config["tables"]}
 
 
+# Match explicit business labels only. Never infer per-unit prices from totals.
+_RETAIL_ALIASES = {
+    "line_id": ("line identifier", "transaction line id", "id linea"),
+    "order_id": ("order number", "transaction id", "numero pedido"),
+    "item_id": ("sku", "product code", "product id", "codigo producto"),
+    "order_date": ("transaction date", "fecha venta", "fecha pedido"),
+    "store_id": ("store code", "codigo tienda"),
+    "quantity": ("units sold", "qty", "cantidad"),
+    "unit_price": ("unit price", "price per unit", "precio unitario"),
+    "unit_price_eur": ("unit price", "price per unit", "precio unitario"),
+    "unit_cost": ("unit cost", "cost per unit", "coste unitario"),
+    "unit_cost_eur": ("unit cost", "cost per unit", "coste unitario"),
+    "discount": ("discount fraction", "discount rate"),
+    "discount_rate": ("discount fraction", "discount rate"),
+    "currency": ("transaction currency", "currency code", "moneda transaccion"),
+}
+
+
+def suggest_retail_mapping(headers: list[str], mode: str, table: str) -> tuple[dict, dict]:
+    """Return target-to-source defaults and competing source candidates."""
+    import unicodedata
+
+    from src.ingestion.data_loader import normalize_header
+
+    def key(value: str) -> str:
+        decomposed = unicodedata.normalize("NFKD", value)
+        return normalize_header("".join(c for c in decomposed if not unicodedata.combining(c)))
+
+    fields = schema(mode)[table]["fields"]
+    suggestions = {target: target for target in fields if target in headers}
+    reserved = set(suggestions.values())
+    ambiguous = {}
+    for target in fields:
+        if target in suggestions:
+            continue
+        aliases = {key(value) for value in (target, *_RETAIL_ALIASES.get(target, ()))}
+        candidates = [header for header in headers if header not in reserved and key(header) in aliases]
+        if len(candidates) == 1:
+            suggestions[target] = candidates[0]
+        elif candidates:
+            ambiguous[target] = candidates
+    used = {}
+    for target, header in suggestions.items():
+        used.setdefault(header, []).append(target)
+    for header, targets in used.items():
+        if len(targets) > 1:
+            for target in targets:
+                del suggestions[target]
+                ambiguous[target] = [header]
+    return suggestions, ambiguous
+
+
+def missing_retail_kpi_inputs(columns: list[str], mode: str, currency: str) -> dict[str, list[str]]:
+    """List unmapped inputs for established Retail KPIs without scoring data quality."""
+    available = set(columns)
+    price, cost, discount = (
+        ("unit_price", "unit_cost", "discount") if mode == "single"
+        else ("unit_price_eur", "unit_cost_eur", "discount_rate")
+    )
+    if currency.strip():
+        available.add("currency")
+    revenue = {"quantity", price, discount, "currency"}
+    expenses = {"quantity", cost, "currency"}
+    requirements = {
+        "Revenue": revenue, "Total cost": expenses, "Gross profit": revenue | expenses,
+        "Gross margin": revenue | expenses, "Orders": {"order_id"},
+        "Average order value": revenue | {"order_id"},
+        "Service attachment rate": {"order_id", "item_type"},
+    }
+    return {metric: sorted(inputs - available) for metric, inputs in requirements.items()
+            if inputs - available}
+
+
 def _read_csv(path: Path) -> pd.DataFrame:
     return pd.read_csv(path, dtype=str, keep_default_na=False)
 
@@ -262,3 +335,68 @@ def metrics(frame: pd.DataFrame, groups: tuple[str, ...] = (), *,
             record.update(value=None, numerator=None, denominator=None, status="unavailable",
                           reason="The active line-level filters can split baskets.")
     return pd.DataFrame(records)
+
+
+def decode_mapping_profile(content: bytes, mode: str) -> dict:
+    """Validate versioned profile fields without reading an input dataset."""
+    from src.ingestion.data_loader import DELIMITERS, ENCODINGS
+
+    if len(content) > 128 * 1024:
+        raise ValueError("Mapping profile exceeds 128 KiB.")
+    try:
+        profile = json.loads(content.decode("utf-8-sig"))
+        if (set(profile) != {"version", "mode", "currency", "tables"}
+                or type(profile["version"]) is not int or profile["version"] != 1
+                or profile["mode"] != mode):
+            raise ValueError("Choose a version 1 profile for the current Retail layout.")
+        allowed = schema(mode)
+        currency, tables = profile["currency"], profile["tables"]
+        if not isinstance(currency, str) or (currency and (
+                len(currency) != 3 or not currency.isascii() or not currency.isalpha())):
+            raise ValueError("Invalid transaction currency in profile.")
+        if not isinstance(tables, dict) or tables.keys() != allowed.keys():
+            raise ValueError("Mapping profile table roles do not match the layout.")
+        for name, slot in tables.items():
+            if set(slot) != {"columns", "reader", "sheet"}:
+                raise ValueError(f"{name}: invalid profile entry.")
+            columns, reader, sheet = slot["columns"], slot["reader"], slot["sheet"]
+            if (not isinstance(columns, dict)
+                    or any(not key.strip() or target not in allowed[name]["fields"]
+                           for key, target in columns.items())
+                    or len(set(columns.values())) != len(columns)):
+                raise ValueError(f"{name}: invalid or overlapping column mappings.")
+            if not isinstance(reader, dict) or reader.keys() != {
+                "encoding", "delimiter", "header_row", "decimal_separator", "thousands_separator"
+            }:
+                raise ValueError(f"{name}: invalid reader options.")
+            if (reader["encoding"] not in (*ENCODINGS, "auto")
+                    or reader["delimiter"] not in (*DELIMITERS, "auto")
+                    or type(reader["header_row"]) is not int or not 1 <= reader["header_row"] <= 100000
+                    or sheet is not None and (not isinstance(sheet, str) or not sheet.strip())):
+                raise ValueError(f"{name}: unsupported reader options or worksheet.")
+            Source(name, Path("profile.csv"), "mapping profile", **reader).validate_reader()
+        return profile
+    except (TypeError, KeyError, UnicodeError, json.JSONDecodeError, RecursionError) as exc:
+        raise ValueError("Invalid UTF-8 mapping profile or unsupported fields.") from exc
+
+
+def encode_mapping_profile(uploads: dict[str, Upload], mappings: dict[str, dict[str, str]],
+                           mode: str, currency: str) -> bytes:
+    """Export setup choices only, with neither input rows nor local paths."""
+    content = json.dumps({
+        "version": 1, "mode": mode, "currency": currency.strip().upper(),
+        "tables": {name: {"columns": mappings[name], "reader": upload.reader_options(), "sheet": upload.sheet}
+                   for name, upload in uploads.items()},
+    }, indent=2, ensure_ascii=False).encode("utf-8")
+    decode_mapping_profile(content, mode)
+    return content
+
+
+def process_retail_upload(uploads: dict[str, Upload], mappings: dict[str, dict[str, str]],
+                          *, mode: str, currency: str) -> Dataset:
+    """Return a usable result or reject activation if no transaction passed validation."""
+    result = run_dataset(uploads, mappings, mode=mode, currency=currency)
+    if result.fact.empty:
+        raise ValueError("No transaction rows passed validation. Check required values, formats "
+                         "and table relationships, then try again.")
+    return result

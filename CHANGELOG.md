@@ -23,3 +23,11 @@
 - Added configurable delimiter, encoding, header-row and numeric locale options to ingestion with resolved parser metadata.
 
 - Added Generic Analytics, shared ingestion controls, configurable charts, the Data Dictionary Skill, editable metadata and lineage exports.
+
+- Added Retail schema mapping suggestions, ambiguity warnings and KPI input coverage to the upload flow.
+
+- Added the one-action Retail dashboard flow and portable JSON mapping profiles.
+
+- Added a unified Retail Executive Dashboard with shared filters, currency-scoped highlights, rankings and calendar-period analysis.
+
+- Grouped Retail tools under Data Management and moved Generic tools to secondary Advanced Analytics navigation.

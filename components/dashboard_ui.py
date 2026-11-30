@@ -5,7 +5,7 @@ import streamlit as st
 
 from services.dashboard_data import available_dimensions, filter_fact, metrics
 
-LABELS = {"item_type": "Product or service", "item_id": "Item", "store_id": "Store",
+LABELS = {"reporting_period": "Period", "item_type": "Product or service", "item_id": "Item", "store_id": "Store",
           "gross_margin": "Gross margin", "average_order_value": "Average order value",
           "order_count": "Orders", "gross_profit": "Gross profit"}
 
@@ -42,8 +42,9 @@ def render_filters(dataset):
         selections.get(key) for key in ("item_type", "item_id", "category"))
 
 
-def kpi_cards(frame, basket_scope):
-    results = metrics(frame, basket_scope=basket_scope)
+def kpi_cards(frame, basket_scope, *, results=None):
+    if results is None:
+        results = metrics(frame, basket_scope=basket_scope)
     for currency, group in results.groupby("currency", dropna=False, sort=False):
         st.subheader(str(currency) if pd.notna(currency) else "Currency unavailable")
         columns = st.columns(3)
@@ -70,7 +71,7 @@ def chart_data(frame, dimension, metric):
     import json
     values["segment"] = values.grouping.map(lambda value: json.loads(value).get(dimension) or "Unknown")
     values["plot_value"] = values.value.map(float)
-    if dimension in {"month", "year"}:
+    if dimension in {"month", "year", "reporting_period"}:
         return values.sort_values("segment")
     return values.sort_values("plot_value", ascending=False)
 

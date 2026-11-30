@@ -11,8 +11,12 @@ import streamlit as st
 from openpyxl.utils.exceptions import InvalidFileException
 
 from components.reader_controls import reader_controls
-from components.dashboard_ui import kpi_cards, label, render_chart, reset_filters
-from services.dashboard_data import Upload, metrics, preview, run_dataset, schema, worksheet_names
+from components.dashboard_ui import chart_data, kpi_cards, label, render_chart, reset_filters
+from services.dashboard_data import (
+    Upload, decode_mapping_profile, encode_mapping_profile, metrics, missing_retail_kpi_inputs,
+    preview, process_retail_upload, run_dataset, schema,
+    suggest_retail_mapping, worksheet_names,
+)
 
 INPUT_ERRORS = (ValueError, OSError, KeyError, ArithmeticError, BadZipFile, InvalidFileException)
 
@@ -20,12 +24,15 @@ INPUT_ERRORS = (ValueError, OSError, KeyError, ArithmeticError, BadZipFile, Inva
 def _activate(uploads=None, mappings=None, *, mode="related", currency=""):
     try:
         with st.spinner("Validating and processing data…"):
-            dataset = run_dataset(uploads, mappings, mode=mode, currency=currency)
+            dataset = (run_dataset() if uploads is None else
+                       process_retail_upload(uploads, mappings, mode=mode, currency=currency))
     except INPUT_ERRORS as exc:
         st.error(f"Dataset could not be processed. {exc}")
         return
     reset_filters()
     st.session_state["dataset"] = dataset
+    if uploads is not None:
+        st.switch_page(st.session_state["navigation"]["executive"])
     st.rerun()
 
 
@@ -33,7 +40,7 @@ def home():
     st.title("Retail & Services Analytics")
     st.write("Validate business data, reconcile records and explore sales and profitability.")
     st.caption("The sample is synthetic. This project is independent of and unaffiliated with IKEA.")
-    st.markdown("**1. Choose a dataset**  ·  **2. Review data quality**  ·  **3. Explore performance**")
+    st.markdown("**1. Choose a dataset**  ·  **2. Process your data**  ·  **3. Explore the dashboard**")
     st.write("Start with the sample or upload CSV and XLSX files. Related tables support the full sample schema. Single-table data supports metrics available from its mapped fields.")
     active = st.session_state.get("dataset")
     if active:
@@ -43,7 +50,10 @@ def home():
         _activate()
     st.page_link(st.session_state["navigation"]["upload"], label="Upload your data")
     st.page_link(st.session_state["navigation"]["quality"], label="Review data quality")
-    st.page_link(st.session_state["navigation"]["executive"], label="Explore performance")
+    st.page_link(st.session_state["navigation"]["executive"], label="Open Executive Dashboard")
+    with st.expander("Advanced Analytics"):
+        st.write("Explore independent datasets without the Retail schema.")
+        st.page_link(st.session_state["navigation"]["generic_upload"], label="Open Generic Data Upload")
 
 
 def upload_page():
@@ -51,7 +61,22 @@ def upload_page():
     st.caption("CSV reader settings support multiple encodings and delimiters. XLSX requires a worksheet. Maximum 20 MiB per file and 40 MiB per run.")
     layout = st.radio("Dataset layout", ("Single transaction table", "Four related tables"), horizontal=True)
     mode = "single" if layout.startswith("Single") else "related"
+    with st.expander("Reuse a mapping profile"):
+        profile_file = st.file_uploader("Mapping profile (JSON)", type=["json"], key=f"profile:{mode}")
+        if st.button("Apply mapping profile", disabled=profile_file is None, key=f"apply:{mode}"):
+            try:
+                profile = decode_mapping_profile(profile_file.getvalue(), mode)
+            except ValueError as exc:
+                st.error(str(exc))
+            else:
+                st.session_state[f"retail_profile:{mode}"] = profile
+                version_key = f"retail_profile_revision:{mode}"
+                st.session_state[version_key] = st.session_state.get(version_key, 0) + 1
+                st.success("Profile loaded. Review mappings and reader settings before processing.")
+    imported = st.session_state.get(f"retail_profile:{mode}", {})
+    revision = st.session_state.get(f"retail_profile_revision:{mode}", 0)
     uploads, mappings = {}, {}
+    mapped_columns = set()
     ready = True
     previews = st.session_state.setdefault("upload_previews", {})
     current_slots = set()
@@ -61,12 +86,18 @@ def upload_page():
             if file is None:
                 ready = False
                 continue
-            draft = Upload(file.name, file.getvalue())
+            saved = imported.get("tables", {}).get(name, {})
+            draft = Upload(file.name, file.getvalue(), **saved.get("reader", {}))
             identity = hashlib.sha256(draft.content).hexdigest()[:16]
             try:
                 sheets = worksheet_names(draft)
-                sheet = st.selectbox("Worksheet", sheets, key=f"sheet:{name}:{identity}") if sheets else None
-                draft = reader_controls(replace(draft, sheet=sheet), f"retail:{name}:{identity}:{sheet}")
+                preferred = saved.get("sheet")
+                if preferred and preferred not in sheets:
+                    st.warning("Saved worksheet is unavailable. Review the worksheet selection.")
+                sheet = st.selectbox("Worksheet", sheets, index=sheets.index(preferred) if preferred in sheets else 0,
+                                     key=f"sheet:{name}:{identity}:{revision}") if sheets else None
+                draft = reader_controls(replace(draft, sheet=sheet),
+                                        f"retail:{name}:{identity}:{sheet}:{revision}", use_saved=bool(saved))
                 slot = (mode, name)
                 current_slots.add(slot)
                 key = (identity, sheet, tuple(draft.reader_options().items()))
@@ -87,20 +118,35 @@ def upload_page():
             st.dataframe([{"Column": column, "Detected type": evidence["candidate_type"] or "Unknown",
                            "Missing": evidence["missing_count"]}
                           for column, evidence in profile["column_profiles"].items()], hide_index=True)
+            suggested, ambiguous = suggest_retail_mapping(list(table.columns), mode, name)
+            for original, target in saved.get("columns", {}).items():
+                if original in table.columns:
+                    suggested[target] = original
+                    ambiguous.pop(target, None)
+                else:
+                    st.warning(f"Saved source column is missing: {original}. Review {label(target)}.")
+            if suggested:
+                st.caption("Review the suggested mappings before processing.")
+            for target, candidates in ambiguous.items():
+                st.warning(f"Choose the source for {label(target)}: {', '.join(candidates)}.")
             aliases = {}
             for target in fields["fields"]:
                 options = [None, *table.columns]
                 selected = st.selectbox(
                     label(target) + (" *" if target in fields["required"] else ""),
-                    options, index=options.index(target) if target in options else 0,
+                    options, index=options.index(suggested.get(target)),
                     format_func=lambda value: "Unmapped" if value is None else value,
-                    key=f"map:{mode}:{name}:{identity}:{sheet}:{target}")
+                    key=f"map:{mode}:{name}:{key}:{revision}:{target}")
                 if selected is not None:
                     if selected in aliases:
                         ready = False
                         st.warning(f"{selected} maps to multiple fields.")
                     aliases[selected] = target
             effective = [aliases.get(column, column) for column in table.columns]
+            if len(set(effective)) != len(effective):
+                st.warning("Mappings produce duplicate column names. Choose distinct targets.")
+                ready = False
+            mapped_columns.update(field for field in effective if field in fields["fields"])
             missing = set(fields["required"]) - set(effective)
             if missing:
                 st.warning("Required fields: " + ", ".join(sorted(missing)))
@@ -108,17 +154,32 @@ def upload_page():
             mappings[name] = aliases
     for slot in set(previews) - current_slots:
         del previews[slot]
-    currency = st.text_input("Transaction currency", placeholder="EUR",
+    currency = st.text_input("Transaction currency", placeholder="EUR", value=imported.get("currency", ""),
+                             key=f"retail_currency:{mode}:{revision}",
                              help="Required for related tables. Leave blank in single-table mode when a currency column is mapped.")
     if currency and (len(currency.strip()) != 3 or not currency.strip().isascii()
                      or not currency.strip().isalpha()):
         st.warning("Enter a three-letter transaction currency.")
         ready = False
+    if uploads:
+        missing_inputs = missing_retail_kpi_inputs(list(mapped_columns), mode, currency)
+        if missing_inputs:
+            with st.expander("KPI field coverage"):
+                st.caption("Field availability only. Values and relationships are validated during processing.")
+                for metric, fields in missing_inputs.items():
+                    st.write(f"{metric}: missing {', '.join(fields)}")
+    if mode == "single" and currency.strip() and "currency" in mapped_columns:
+        st.warning("Choose the currency column or a declared currency, not both.")
+        ready = False
     if mode == "related" and not currency.strip():
         ready = False
     active = st.session_state.get("dataset")
     confirmed = not active or st.checkbox("Replace the active dataset after this run succeeds")
-    if st.button("Validate and run", type="primary", disabled=not ready or not confirmed):
+    if ready and uploads:
+        content = encode_mapping_profile(uploads, mappings, mode, currency)
+        st.download_button("Download mapping profile", content, "retail-mapping.json", "application/json",
+                           help="Includes source headers and reader settings. No source rows.")
+    if st.button("Process Data & Generate Dashboard", type="primary", disabled=not ready or not confirmed):
         _activate(uploads, mappings, mode=mode, currency=currency)
     if st.button("Use sample data", disabled=not confirmed):
         _activate()
@@ -173,36 +234,114 @@ def quality_page():
     st.download_button("Download selected export", dataset.reports[artifact], file_name=artifact.split("/")[-1])
 
 
-def analysis_page(title, frame, basket_scope):
-    st.title(title)
+def executive_dashboard(frame, basket_scope):
+    """Show the business views over one shared Retail scope."""
+    st.title("Executive Dashboard")
     dataset = _dataset()
-    if dataset is None:
+    if dataset is None or not _analysis_context(dataset, frame):
         return
+    section = st.radio("Business view",
+                       ("Executive Overview", "Sales Performance", "Profitability",
+                        "Products & Stores", "Time Analysis"), horizontal=True)
+    if section == "Executive Overview":
+        results = metrics(frame, basket_scope=basket_scope)
+        _executive_summary(frame, results)
+        _overview(frame, basket_scope, results)
+    elif section in ("Sales Performance", "Profitability"):
+        _segment_analysis(section, frame, basket_scope)
+    elif section == "Products & Stores":
+        for dimension in ("item_id", "store_id"):
+            st.subheader("Products" if dimension == "item_id" else "Stores")
+            render_chart(frame, dimension, "revenue", limit=10)
+            render_chart(frame, dimension, "gross_profit", limit=10)
+    else:
+        _time_analysis(frame)
+
+
+def _analysis_context(dataset, frame):
     st.caption(f"{dataset.name} · {len(frame):,} matching lines · Financial charts are separated by currency")
+    scope = st.session_state.get("filter_scope", {})
+    if scope:
+        with st.expander("Active filters"):
+            st.json(scope)
     quarantine = sum(row["quarantine"] for row in dataset.reconciliation["record_counts"].values())
     if quarantine:
         st.warning(f"{quarantine:,} input records were quarantined. Review Data Quality for coverage.")
     if frame.empty:
         st.info("No rows match the active filters.")
+        return False
+    return True
+
+
+def _executive_summary(frame, results):
+    """Summarize supported amounts and leaders, separately for each currency."""
+    st.subheader("Performance highlights")
+    revenue = results.loc[results.metric_id.eq("revenue") & results.status.eq("available")]
+    if revenue.empty:
+        st.caption("Revenue highlights are unavailable for the current selection.")
         return
-    if title == "Executive Overview":
-        kpi_cards(frame, basket_scope)
-        left, right = st.columns(2)
-        with left:
-            render_chart(frame, "month", "revenue", trend=True)
-            render_chart(frame, "country", "revenue", limit=10)
-        with right:
-            render_chart(frame, "item_type", "revenue")
-            render_chart(frame, "category", "gross_profit", limit=10)
-        render_chart(frame, "store_id", "revenue", limit=10)
-        render_chart(frame, "item_id", "revenue", limit=10)
+    rankings = [
+        ("Highest-revenue country", chart_data(frame, "country", "revenue")),
+        ("Highest-revenue category", chart_data(frame, "category", "revenue")),
+        ("Highest-gross-profit store", chart_data(frame, "store_id", "gross_profit")),
+    ]
+    for row in revenue.itertuples(index=False):
+        st.write(f"{row.currency} revenue in the current selection: {row.value:,.2f}.")
+        for caption, groups in rankings:
+            if groups.empty:
+                continue
+            candidates = groups.loc[groups.currency.eq(row.currency) & groups.segment.ne("Unknown")]
+            if candidates.empty:
+                continue
+            highest = candidates.value.max()
+            leaders = sorted(candidates.loc[candidates.value.eq(highest), "segment"].unique())
+            shown = ", ".join(leaders[:3])
+            extra = f" (+{len(leaders) - 3} tied)" if len(leaders) > 3 else ""
+            st.text(f"{row.currency} {caption}: {shown}{extra} ({highest:,.2f}).")
+
+
+def _overview(frame, basket_scope, results):
+    kpi_cards(frame, basket_scope, results=results)
+    left, right = st.columns(2)
+    with left:
+        render_chart(frame, "month", "revenue", trend=True)
+        render_chart(frame, "country", "revenue", limit=10)
+    with right:
+        render_chart(frame, "item_type", "revenue")
+        render_chart(frame, "category", "gross_profit", limit=10)
+    st.caption("Units sold is unavailable until the treatment of returns and services is defined.")
+
+
+def _time_analysis(frame):
+    if "order_date" not in frame or not frame.order_date.notna().any():
+        st.info("Map and validate an order date to see time analysis.")
         return
+    grain = st.selectbox("Period", ("Month", "Quarter", "Year"))
+    frequency = {"Month": "M", "Quarter": "Q", "Year": "Y"}[grain]
+    dated = frame.loc[frame.order_date.notna()].copy()
+    dated["reporting_period"] = dated.order_date.dt.to_period(frequency).astype("string")
+    if len(dated) != len(frame):
+        st.caption(f"{len(frame) - len(dated):,} undated lines are excluded from period charts.")
+    render_chart(dated, "reporting_period", "revenue", trend=True)
+    render_chart(dated, "reporting_period", "gross_profit", trend=True)
+    st.caption("Year-over-year growth is unavailable until comparable-period rules are approved.")
+
+
+def analysis_page(title, frame, basket_scope):
+    """Retain the standalone sales and profitability entry points."""
+    st.title(title)
+    dataset = _dataset()
+    if dataset is not None and _analysis_context(dataset, frame):
+        _segment_analysis(title, frame, basket_scope)
+
+
+def _segment_analysis(title, frame, basket_scope):
     options = [dimension for dimension in ("country", "store_id", "item_id", "category", "item_type", "month")
                if dimension in frame]
     if not options:
         st.info("Map a business dimension to compare segments.")
         return
-    dimension = st.selectbox("Drill down by", options, format_func=label)
+    dimension = st.selectbox("Drill down by", options, format_func=label, key=f"segment:{title}")
     if title == "Sales Performance":
         render_chart(frame, "month", "revenue", trend=True)
         render_chart(frame, dimension, "revenue", limit=15)

@@ -5,28 +5,39 @@ import streamlit as st
 from components.dashboard_ui import render_filters
 
 st.set_page_config(page_title="Retail & Services Analytics", layout="wide")
-mode = st.sidebar.radio("Analytics mode", ("Retail Analytics", "Generic Analytics"), key="analytics_mode")
-dataset = st.session_state.get("dataset") if mode == "Retail Analytics" else None
-st.session_state["analysis_scope"] = (
-    render_filters(dataset) if dataset is not None else (pd.DataFrame(), True)
-)
 pages = {
     "home": st.Page("app_pages/home.py", title="Home", default=True),
     "upload": st.Page("app_pages/upload.py", title="Data Upload"),
+    "executive": st.Page("app_pages/executive.py", title="Executive Dashboard"),
     "quality": st.Page("app_pages/quality.py", title="Data Quality"),
-    "executive": st.Page("app_pages/executive.py", title="Executive Overview"),
-    "sales": st.Page("app_pages/sales.py", title="Sales Performance"),
-    "profit": st.Page("app_pages/profitability.py", title="Profitability"),
+    "dictionary": st.Page("app_pages/data_dictionary.py", title="Data Dictionary"),
+    "lineage": st.Page("app_pages/data_lineage.py", title="Data Lineage"),
     "explorer": st.Page("app_pages/explorer.py", title="Data Explorer"),
+    "generic_upload": st.Page("app_pages/generic_upload.py", title="Generic Data Upload"),
+    "generic_quality": st.Page("app_pages/generic_quality.py", title="Generic Data Quality"),
+    "generic_explorer": st.Page("app_pages/generic_explorer.py", title="Generic Data Explorer"),
+    "generic_charts": st.Page("app_pages/chart_builder.py", title="Dynamic Chart Builder"),
+    "generic_dictionary": st.Page("app_pages/generic_dictionary.py", title="Generic Data Dictionary"),
+    "generic_lineage": st.Page("app_pages/generic_lineage.py", title="Generic Data Lineage"),
+    "sales": st.Page("app_pages/sales.py", title="Sales Performance", visibility="hidden"),
+    "profit": st.Page("app_pages/profitability.py", title="Profitability", visibility="hidden"),
 }
-if mode == "Generic Analytics":
-    pages = {
-        "upload": st.Page("app_pages/generic_upload.py", title="Generic Data Upload", default=True),
-        "quality": st.Page("app_pages/generic_quality.py", title="Generic Data Quality"),
-        "explorer": st.Page("app_pages/generic_explorer.py", title="Generic Data Explorer"),
-        "charts": st.Page("app_pages/chart_builder.py", title="Dynamic Chart Builder"),
-    }
-pages["dictionary"] = st.Page("app_pages/data_dictionary.py", title="Data Dictionary")
-pages["lineage"] = st.Page("app_pages/data_lineage.py", title="Data Lineage")
 st.session_state["navigation"] = pages
-st.navigation(list(pages.values())).run()
+advanced = [page for key, page in pages.items() if key.startswith("generic_")]
+page = st.navigation({
+    "": [pages[key] for key in ("home", "upload", "executive", "sales", "profit")],
+    "Data Management": [pages[key] for key in ("quality", "dictionary", "lineage", "explorer")],
+    "Advanced Analytics": advanced,
+})
+dataset = st.session_state.get("dataset")
+if page in advanced:
+    # Keep Retail widget values when those widgets are absent from advanced pages.
+    for key in list(st.session_state):
+        if key.startswith("filter:"):
+            st.session_state[key] = st.session_state[key]
+    st.session_state["analysis_scope"] = (pd.DataFrame(), True)
+else:
+    st.session_state["analysis_scope"] = (
+        render_filters(dataset) if dataset is not None else (pd.DataFrame(), True)
+    )
+page.run()

@@ -209,8 +209,7 @@ def chart_builder():
         st.json(result.lineage)
 
 
-def _dictionaries():
-    generic = st.session_state.get("analytics_mode") == "Generic Analytics"
+def _dictionaries(generic):
     if generic:
         return {name: item.processed_dictionary()
                 for name, item in st.session_state.get("generic_datasets", {}).items()}
@@ -218,9 +217,9 @@ def _dictionaries():
     return retail.dictionaries if retail else {}
 
 
-def dictionary_page(*, lineage=False):
-    st.title("Data Lineage" if lineage else "Data Dictionary")
-    dictionaries = _dictionaries()
+def dictionary_page(*, lineage=False, generic=False):
+    st.title(("Generic " if generic else "") + ("Data Lineage" if lineage else "Data Dictionary"))
+    dictionaries = _dictionaries(generic)
     if not dictionaries:
         st.info("Load a dataset in the active analytics mode.")
         return
@@ -265,7 +264,6 @@ def dictionary_page(*, lineage=False):
         source = st.text_input("Known source system", "" if dictionary.source_system == "unknown" else dictionary.source_system)
         if st.form_submit_button("Save confirmed metadata"):
             try:
-                generic = st.session_state.get("analytics_mode") == "Generic Analytics"
                 stored = st.session_state["generic_datasets"][name].dictionary if generic else dictionary
                 result = confirm_column(stored, selected, description=description, logical_type=kind,
                                         unit=unit, currency=currency, business_rules=rules, key_status=key_status)
