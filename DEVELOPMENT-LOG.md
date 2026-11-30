@@ -69,3 +69,39 @@
 - Reused the shared reader in both session workflows and left Retail business rules in the existing analytical pipeline. Generic tables remain independent, and numerical aggregation requires unit compatibility.
 - Added generic charting, quality and exploration pages, metadata editing and CSV, XLSX and JSON export. Scoped all active upload data and confirmations to the session.
 - Passed 46 tests, including Retail dashboard regressions, generic multi-sheet inputs, currency isolation, metadata exports and session navigation. Retail KPI and reconciliation outputs matched the Phase 3 baseline byte for byte. All five raw source hashes were unchanged. Verified the Skill manifest and linked reference with local structural checks.
+
+## 2026-11-30 — 4R.2 Retail mapping contract
+
+- Reused the existing Retail schemas as the source of canonical fields. Prioritized exact names and added conservative aliases scoped to available target fields. Left conflicting aliases for manual selection.
+- Separated required schema fields from KPI dependencies in the upload page. Retained the existing formula and transaction currency policies.
+- Documented the two Retail layouts and added regression cases for cross-language aliases, total-versus-unit price semantics, ambiguity and KPI coverage.
+- Passed all 49 automated tests, including the 46 existing regression cases and three new mapping and coverage tests.
+
+## 4R.3 — Automated Retail upload flow
+
+- Reused the existing pipeline and dataset services. Added an activation boundary so optional metric failures remain visible while zero accepted lines prevent replacement.
+- Navigated successful uploads directly to the executive view. Retained the active dataset and filters if processing fails.
+- Added versioned mapping profiles with explicit import and download. Restored reader and mapping defaults with a session revision so the user can review them against current uploads.
+- Added an automated Streamlit upload-to-dashboard and failed replacement test. Made empty validation masks explicitly boolean for Pandas forward compatibility.
+- Passed all 51 automated tests. Verified portable profile validation, explicit upload, navigation to the executive view, a reconciled EUR 20 result, and active dataset preservation after a rejected upload.
+
+## 4R.4 — Unified Executive Dashboard
+
+- Consolidated five business views into one dashboard while retaining standalone sales and profitability entry points for the upcoming navigation checkpoint.
+- Used the same filtered fact for all sections. Reused the existing Decimal KPI and chart functions for business highlights and ranked results by currency.
+- Added calendar-period grouping for dated rows and documented excluded undated lines. Left unsupported growth and sold-unit counts unavailable until their business rules are approved.
+- Passed all 52 automated tests. Verified navigation to the unified dashboard, all five views, shared country filters, separate EUR and GBP totals, and the plotted quarter label.
+
+## 4R.5 — Retail-first navigation
+
+- Kept Home, Data Upload and Executive Dashboard as primary destinations. Grouped Retail management and Generic tools separately.
+- Added explicit Generic dictionary and lineage routes. Kept the legacy sales and profitability URLs registered but hidden from the menu.
+- Preserved Retail filters while visiting the advanced workspace. Kept the active datasets and metadata scoped to their respective workflows.
+- Passed three focused Streamlit tests covering Generic navigation and session isolation, Retail upload and replacement, and preservation of Retail filters when returning from Advanced Analytics.
+
+## 4R.6 — Regression and public-release readiness
+
+- Reviewed tracked paths and reachable local Git history using filename and recognizable credential-pattern checks without printing matched values.
+- Found one distinct non-noreply author address and a simulated Windows path in a test fixture. Found no matching tracked credential patterns, environment files or run output files. Kept visibility and history unchanged.
+- Documented session and temporary-file handling, and distinguished aggregate review artifacts from exports containing source values, metadata or diagnostic paths.
+- Passed all 52 pytest cases. Verified byte-identical Retail KPI and reconciliation files against the Phase 3 baseline and matched all five documented source SHA-256 digests before and after the run.

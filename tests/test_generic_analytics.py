@@ -84,7 +84,7 @@ def test_generic_streamlit_mode_and_session_isolation(tmp_path):
 
     entry = Path(__file__).resolve().parents[1] / "app.py"
     app = AppTest.from_file(str(entry)).run()
-    app.sidebar.radio[0].set_value("Generic Analytics").run()
+    app.switch_page("app_pages/generic_upload.py").run()
     assert not app.exception
     assert app.title[0].value == "Generic Data Upload"
     name = "inventory"
@@ -93,7 +93,7 @@ def test_generic_streamlit_mode_and_session_isolation(tmp_path):
     for page, title in (("generic_quality", "Generic Data Quality"),
                         ("generic_explorer", "Generic Data Explorer"),
                         ("chart_builder", "Dynamic Chart Builder"),
-                        ("data_dictionary", "Data Dictionary"), ("data_lineage", "Data Lineage")):
+                        ("generic_dictionary", "Generic Data Dictionary"), ("generic_lineage", "Generic Data Lineage")):
         app.switch_page(f"app_pages/{page}.py").run()
         assert not app.exception, (page, app.exception)
         assert app.title[0].value == title

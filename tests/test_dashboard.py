@@ -1,3 +1,4 @@
+import json
 from decimal import Decimal
 from io import BytesIO
 from pathlib import Path
@@ -86,7 +87,7 @@ def test_sample_and_all_registered_pages():
     dataset = app.session_state["dataset"]
     assert len(dataset.fact) == 49729
     assert dataset.reconciliation["record_counts"]["sales_lines_raw"]["quarantine"] == 400
-    pages = {"upload": "Data Upload", "quality": "Data Quality", "executive": "Executive Overview",
+    pages = {"upload": "Data Upload", "quality": "Data Quality", "executive": "Executive Dashboard",
              "sales": "Sales Performance", "profitability": "Profitability", "explorer": "Data Explorer"}
     for page, title in pages.items():
         app.switch_page(f"app_pages/{page}.py").run()
@@ -115,3 +116,32 @@ def test_related_upload_checks_references_and_uses_declared_currency():
     assert result.fact.revenue.tolist() == [Decimal("24")]
     assert result.reconciliation["record_counts"]["sales_lines_raw"]["quarantine"] == 1
     assert b"foreign_key.item" in result.reports["quality-issues.csv"]
+
+def test_executive_dashboard_shares_scope_and_keeps_currencies_separate(data):
+    app = AppTest.from_file(str(ROOT / "app.py")).run()
+    app.session_state["dataset"] = data
+    app.switch_page("app_pages/executive.py").run()
+    assert not app.exception
+    assert app.title[0].value == "Executive Dashboard"
+    assert {metric.value for metric in app.metric if metric.label == "Revenue"} == {
+        "18.00 EUR", "7.00 GBP",
+    }
+    next(widget for widget in app.multiselect if widget.label == "Country").select("France").run()
+    assert [metric.value for metric in app.metric if metric.label == "Revenue"] == ["18.00 EUR"]
+    app.switch_page("app_pages/generic_upload.py").run()
+    assert app.title[0].value == "Generic Data Upload"
+    assert not any(widget.label == "Country" for widget in app.multiselect)
+    app.switch_page("app_pages/data_dictionary.py").run()
+    assert app.title[0].value == "Data Dictionary"
+    assert app.selectbox[0].value == "lines"
+    app.switch_page("app_pages/executive.py").run()
+    assert [metric.value for metric in app.metric if metric.label == "Revenue"] == ["18.00 EUR"]
+    for name in ("Sales Performance", "Profitability", "Products & Stores", "Time Analysis"):
+        next(widget for widget in app.radio if widget.label == "Business view").set_value(name).run()
+        assert not app.exception
+        assert len(app.session_state["analysis_scope"][0]) == 1
+    next(widget for widget in app.selectbox if widget.label == "Period").set_value("Quarter").run()
+    assert not app.exception
+    spec = json.loads(app.get("plotly_chart")[0].proto.spec)
+    assert spec["layout"]["title"]["text"] == "Revenue by period " + chr(183) + " EUR"
+    assert spec["data"][0]["x"] == ["2025Q1"]
