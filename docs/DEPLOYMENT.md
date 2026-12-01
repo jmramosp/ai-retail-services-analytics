@@ -16,7 +16,7 @@ Open the URL printed by Streamlit, then sign off Home, **Use sample data**, Exec
 
 ## Streamlit Community Cloud
 
-1. After approval, merge the final PR. Grant the Streamlit GitHub integration only the repository access needed. Verify the approved visibility and licensing decision before a public launch.
+1. After approval, merge the final PR. Grant the Streamlit GitHub integration only the repository access needed. Confirm the approved visibility and the [redistribution status of the bundled demo assets](SECURITY-REVIEW.md#redistribution-review) before a public launch.
 2. In [Streamlit Community Cloud](https://share.streamlit.io/), choose **Create app** and select **jmramosp/ai-retail-services-analytics**, branch **main**, entry point **app.py**.
 3. In **Advanced settings**, choose **Python 3.12**. The app needs no secrets, tokens, API keys or runtime environment variables. Keep the public-demo warning visible on both upload pages.
 4. Only after explicit deployment approval, select **Deploy**. Check build logs, test the synthetic sample in a fresh session, verify filters and quality, and confirm the warning before sharing the URL.

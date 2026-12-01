@@ -2,6 +2,7 @@
 
 ## v1.0.0 — proposed release
 
+- Added MIT terms for owner-authored code and documentation and recorded the public redistribution status of bundled assets.
 - Restored the blue and yellow Retail visual system with a reporting header, aligned KPI cards, compact charts and a dataset quality summary.
 - Preserved the validated Retail pipeline and six Skills, with Generic Analytics as a secondary workspace.
 - Simplified the menu to four destinations and compacted the Retail header. and documented local and Community Cloud readiness, visual acceptance and publication risks.

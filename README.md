@@ -69,5 +69,9 @@ Rectangular input tables are required. Excel formulas use cached values. Growth 
 ## Future Roadmap
 A future assistant could interpret questions against the validated metadata and analytical functions. [V1 plan](docs/v1-implementation-plan.md) · [Release notes](docs/RELEASE-v1.0.0.md)
 
+## License
+
+[MIT](LICENSE) applies to the project code and documentation authored by Jose Ramos. The supplied synthetic datasets and generator in `data/`, dashboard screenshot images in `docs/design/`, and third-party material are outside this grant. Dependencies retain their respective licenses. See the [redistribution review](docs/SECURITY-REVIEW.md#redistribution-review) for the status of the bundled assets.
+
 ## Author
 **JRAMOSP** — BI & Data Engineering | Microsoft Certified. [GitHub](https://github.com/jmramosp) · [Website](https://www.jmramosp.com)

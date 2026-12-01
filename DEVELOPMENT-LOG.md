@@ -127,3 +127,9 @@
 - Reviewed author and committer privacy and documented MIT as a proposal. Left licensing, Git history, visibility and deployment unchanged.
 
 - Verified 53 local tests, a successful Ubuntu CI run, unchanged Retail artifacts and input hashes, 29 internal documentation links and final before/after screenshots.
+
+## Release licensing and Git identity
+
+- Applied the owner's MIT approval to their code and documentation. Kept the supplied data bundle, screenshot images and third-party material outside the grant pending asset-specific confirmation.
+- Reviewed the generator, its accompanying README and the screenshot evidence. Recorded the outstanding asset permissions in the security review and publication checklist.
+- Configured the verified GitHub noreply address in the release clone. Existing commit metadata remains in Git history.

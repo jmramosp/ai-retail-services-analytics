@@ -15,7 +15,8 @@ The release preserves existing metrics. Year-over-year growth and units sold req
 ## Publication checklist
 
 - Approve and merge the final PR.
-- Review author metadata and choose a license with confirmed rights for code and supplied assets.
+- Review historical Git author and committer metadata before making the repository public.
+- MIT is approved for the owner's code and documentation. Confirm public redistribution permission for the supplied synthetic CSVs, generator and screenshots before publishing them in a public release or hosted demo. See the [redistribution review](SECURITY-REVIEW.md#redistribution-review). Dependencies retain their respective licenses.
 - Authorize repository visibility separately if desired.
 - Create tag `v1.0.0` on the approved merge and publish these notes as a GitHub Release.
 - Approve Community Cloud deployment, then smoke-test the hosted demo.
