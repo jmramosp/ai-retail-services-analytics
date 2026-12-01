@@ -1,5 +1,10 @@
 # Changelog
 
+## Post-release maintenance
+
+- Aligned the Codespaces Python runtime and restored default Streamlit protections.
+- Documented the public release, hosted demo and owner authorization for bundled assets. Updated the independence notice on Home and in the README.
+
 ## v1.0.0 — proposed release
 
 - Added MIT terms for owner-authored code and documentation and recorded the public redistribution status of bundled assets.
