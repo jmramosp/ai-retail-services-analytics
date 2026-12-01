@@ -11,6 +11,7 @@ import streamlit as st
 from openpyxl.utils.exceptions import InvalidFileException
 
 from components.reader_controls import reader_controls
+from services.safe_exports import spreadsheet_safe_csv
 from components.release_style import BLUE, NEGATIVE, POSITIVE, YELLOW, demo_notice, release_header
 from components.dashboard_ui import chart_data, kpi_cards, label, render_chart, reset_filters
 from services.dashboard_data import (
@@ -231,7 +232,7 @@ def quality_page():
         st.json(dataset.reconciliation["financial_by_currency"])
     choices = sorted(dataset.reports)
     artifact = st.selectbox("Report or quarantine export", choices)
-    st.download_button("Download selected export", dataset.reports[artifact], file_name=artifact.split("/")[-1])
+    st.download_button("Download selected export", (spreadsheet_safe_csv(dataset.reports[artifact]) if artifact.endswith(".csv") else dataset.reports[artifact]), file_name=artifact.split("/")[-1])
 
 
 def executive_dashboard(frame, basket_scope):
@@ -430,10 +431,10 @@ def explorer(frame):
         st.info("No matching records.")
         return
     st.dataframe(records, hide_index=True, width="stretch")
-    st.download_button("Download filtered CSV", records.to_csv(index=False), "filtered.csv", "text/csv")
+    st.download_button("Download filtered CSV", spreadsheet_safe_csv(records.to_csv(index=False)), "filtered.csv", "text/csv")
     if target == names[0]:
         _, basket_scope = st.session_state["analysis_scope"]
         results = metrics(frame, basket_scope=basket_scope)
         results["filter_scope"] = json.dumps(st.session_state.get("filter_scope", {}), sort_keys=True)
-        st.download_button("Download dashboard KPIs", results.to_csv(index=False),
+        st.download_button("Download dashboard KPIs", spreadsheet_safe_csv(results.to_csv(index=False)),
                            "dashboard-kpis.csv", "text/csv", help="Uses global filters before table search.")

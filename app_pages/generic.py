@@ -8,6 +8,7 @@ import streamlit as st
 
 from app_pages.dashboard import INPUT_ERRORS
 from components.reader_controls import reader_controls
+from services.safe_exports import spreadsheet_safe_csv
 from components.release_style import demo_notice
 from services.dashboard_data import MAX_BATCH_BYTES, Upload, preview, worksheet_names
 from services.generic_data import load_generic
@@ -137,7 +138,7 @@ def generic_explorer():
         st.info("No columns or records match the selection.")
         return
     st.dataframe(frame[columns], hide_index=True)
-    st.download_button("Download filtered rows", frame[columns].to_csv(index=False),
+    st.download_button("Download filtered rows", spreadsheet_safe_csv(frame[columns].to_csv(index=False)),
                        "generic-rows.csv", "text/csv")
 
 

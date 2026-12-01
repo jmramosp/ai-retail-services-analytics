@@ -118,3 +118,10 @@
 - Kept the existing release branch and processing path. Added one Advanced Settings index and hid its child routes from the primary menu while preserving direct access and session isolation.
 - Reduced executive header spacing without changing the blue and yellow palette, analytics, permissions or validation warnings.
 - Passed 52 pytest cases and verified the four menu items, advanced links, automatic processing and narrow rendering in Edge. Updated the release screenshots.
+
+## Final v1.0.0 audit remediation
+
+- Balanced the blue header with more internal space, a separate context line and no heading anchor. Kept uploaded context as plain text.
+- Reworked the README as a business case study and updated AGENTS.md to reflect the completed architecture and six Skills.
+- Added read-only Ubuntu CI with a Streamlit health smoke check and neutralized formula-like values in browser CSV exports. Preserved original data, pipeline files and calculations.
+- Reviewed author and committer privacy and documented MIT as a proposal. Left licensing, Git history, visibility and deployment unchanged.

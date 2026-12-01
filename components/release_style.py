@@ -15,21 +15,31 @@ _STYLE = """
   background: #0058A3;
   border-top: 5px solid #FFDA1A;
   border-radius: 0.75rem;
-  padding: clamp(0.65rem, 1.2vw, 1rem);
-  gap: 0.25rem !important;
+  padding: clamp(1.25rem, 2vw, 1.75rem);
+  gap: 0.45rem !important;
 }
 .st-key-release_header h1 {
   font-size: clamp(1.55rem, 3.2vw, 2.45rem);
-  line-height: 1.12;
+  line-height: 1.2;
   padding: 0;
   margin: 0;
 }
 .st-key-release_header p {
+  line-height: 1.4;
   margin: 0;
 }
 .st-key-release_header h1, .st-key-release_header p,
-.st-key-release_header [data-testid="stCaptionContainer"] {
+.st-key-release_header [data-testid="stCaptionContainer"],
+.st-key-release_header [data-testid="stText"] {
   color: #FFFFFF;
+}
+.st-key-release_header [data-testid="stText"] {
+  margin-top: 0.3rem;
+}
+.st-key-release_header [data-testid="stText"] pre {
+  color: #E5F0FA !important;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 .st-key-retail_kpis [data-testid="stMetric"] {
   background: #FFFFFF;
@@ -68,8 +78,8 @@ def release_header(title: str, context: str):
     with st.container(key="release_header"):
         if title == "Retail & Services Analytics":
             st.caption(f"Version {VERSION}")
-        st.title(title)
-        st.write(context)
+        st.title(title, anchor=False)
+        st.text(context)
 
 
 def demo_notice():

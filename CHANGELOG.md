@@ -36,3 +36,5 @@
 - Added a unified Retail Executive Dashboard with shared filters, currency-scoped highlights, rankings and calendar-period analysis.
 
 - Grouped Retail tools under Data Management and moved Generic tools to secondary Advanced Analytics navigation.
+
+- Balanced the responsive header, hardened spreadsheet CSV downloads and added Ubuntu CI with a Streamlit smoke test.

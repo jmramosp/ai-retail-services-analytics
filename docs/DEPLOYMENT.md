@@ -26,3 +26,7 @@ Community Cloud picks up the root `requirements.txt`. Streamlit and Plotly are p
 The app caps uploads at 20 MiB per file, 40 MiB per batch and 100 MiB for expanded XLSX. Processing uses memory plus per-run temporary storage. Files are removed by normal temporary-directory cleanup and session results remain independent. These caps are not a capacity guarantee. Encourage synthetic or anonymized test files. The app does not execute uploaded macros or formulas and has no production authentication or remote data storage. Detailed exports require care with real datasets.
 
 [Cloud deployment instructions](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy) · [Dependency discovery](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/app-dependencies)
+
+## Automated Linux validation
+
+GitHub Actions runs on Ubuntu with Python 3.12. It installs requirements-dev.txt, runs pip check and pytest, then launches Streamlit on loopback and checks the health endpoint. Check the final PR for the actual result. This smoke check is separate from the local Windows browser verification and from a real Community Cloud deployment. Runtime paths use repository-relative paths or temporary directories. The workflow does not deploy or require secrets.
