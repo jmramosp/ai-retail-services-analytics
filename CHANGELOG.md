@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.0.0 — proposed release
+
+- Restored the blue and yellow Retail visual system with a reporting header, aligned KPI cards, compact charts and a dataset quality summary.
+- Preserved the validated Retail pipeline and six Skills, with Generic Analytics as a secondary workspace.
+- Consolidated Cloud runtime dependencies and documented local and Community Cloud readiness, visual acceptance and publication risks.
 ## Unreleased
 
 ### Added

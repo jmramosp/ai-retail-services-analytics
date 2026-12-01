@@ -2,7 +2,27 @@
 
 A portfolio project for IKEA-inspired retail and service operations across Europe. The supplied datasets are synthetic. This project is independent of and unaffiliated with IKEA.
 
-Phase 1 profiles the five supplied CSVs and documents their schema and relationships. Phase 2 provides reusable Codex Skills. Phase 3 adds the local Python processing and analytics pipeline. Phase 4 adds an interactive local Streamlit dashboard.
+**Version 1.0.0 release candidate.** Retail teams can turn compatible sales files into validated executive views while tracking rejected records and field lineage. The local app processes data deterministically in Python. Generative AI is reserved for a future assistant milestone.
+
+## Dashboard preview
+
+![Executive Dashboard with the synthetic Retail sample](docs/design/executive-desktop.png)
+
+## Architecture
+
+```mermaid
+flowchart LR
+    A["CSV, XLSX or synthetic sample"] --> B["Reader and schema mapping"]
+    B --> C["Profile, validate and clean"]
+    C --> D["Transform and reconcile"]
+    D --> E["Currency-scoped KPIs"]
+    D --> F["Quality, dictionary and lineage"]
+    E --> G["Streamlit executive dashboard"]
+    F --> G
+    H["Generic uploads"] --> I["Independent advanced workspace"]
+```
+
+Python 3.12 and Pandas execute the pipeline. openpyxl reads workbooks, Streamlit provides the interface, Plotly renders charts, and pytest checks the analytical and interface workflows. The six Skills are development guidance. At runtime the app calls Python functions such as load_table, validate_tables, clean_tables, calculate_kpis and generate_dictionary.
 
 ## Repository layout
 
@@ -31,6 +51,13 @@ Open the repository in Codex. Mention the Skill by name and provide the input, o
 ## Documentation
 
 - [Interactive dashboard](docs/dashboard.md)
+- [UI specification](docs/UI-SPECIFICATION.md)
+- [Design system](docs/DESIGN-SYSTEM.md)
+- [Acceptance criteria](docs/ACCEPTANCE-CRITERIA.md)
+- [Deployment checklist](docs/DEPLOYMENT.md)
+- [Security and licensing review](docs/SECURITY-REVIEW.md)
+- [Proposed v1.0.0 release notes](docs/RELEASE-v1.0.0.md)
+- [Release verification](docs/RELEASE-VERIFICATION.md)
 - [Data Dictionary and column lineage](docs/metadata.md)
 - [Data dictionary](docs/data-dictionary.md)
 - [Data model](docs/data-model.md)
@@ -55,7 +82,7 @@ The run produces quality reports, accepted and quarantined records, an analytica
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install -r requirements-dashboard.txt
-.\.venv\Scripts\python.exe -m streamlit run app.py
+.\.venv\Scripts\python.exe -m streamlit run app.py --server.address 127.0.0.1
 ```
 
 Select **Use sample data** on Home or map CSV and XLSX uploads under **Data Upload**. Choose **Process Data & Generate Dashboard** to validate and open the executive view. Review any exclusions and reconciliation in **Data Management**.

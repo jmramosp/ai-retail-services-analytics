@@ -7,7 +7,7 @@ From the repository root, with Python 3.12:
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements-dashboard.txt -r requirements-dev.txt
-.\.venv\Scripts\python.exe -m streamlit run app.py
+.\.venv\Scripts\python.exe -m streamlit run app.py --server.address 127.0.0.1
 ```
 
 Open the local address shown in the terminal. Use **Home → Use sample data** for the bundled synthetic case. **Data Upload** accepts configurable CSV formats and explicitly selected XLSX sheets. Each file is limited to 20 MiB, the combined upload to 40 MiB, and an expanded XLSX workbook to 100 MiB. Excel formulas use cached cell values.

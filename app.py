@@ -3,8 +3,10 @@ import pandas as pd
 import streamlit as st
 
 from components.dashboard_ui import render_filters
+from components.release_style import apply_release_style
 
 st.set_page_config(page_title="Retail & Services Analytics", layout="wide")
+apply_release_style()
 pages = {
     "home": st.Page("app_pages/home.py", title="Home", default=True),
     "upload": st.Page("app_pages/upload.py", title="Data Upload"),

@@ -8,6 +8,7 @@ import streamlit as st
 
 from app_pages.dashboard import INPUT_ERRORS
 from components.reader_controls import reader_controls
+from components.release_style import demo_notice
 from services.dashboard_data import MAX_BATCH_BYTES, Upload, preview, worksheet_names
 from services.generic_data import load_generic
 from src.analytics.generic import AGGREGATIONS, DATE_GRAINS, aggregate_metric
@@ -16,6 +17,7 @@ from src.metadata.dictionary import confirm_column, export_dictionary, validate_
 
 def generic_upload():
     st.title("Generic Data Upload")
+    demo_notice()
     st.caption("Load independent CSV tables or select multiple worksheets from XLSX workbooks.")
     files = st.file_uploader("Add datasets", type=["csv", "xlsx"], accept_multiple_files=True)
     if sum(file.size for file in files) > MAX_BATCH_BYTES:

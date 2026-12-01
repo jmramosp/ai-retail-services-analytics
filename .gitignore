@@ -21,3 +21,4 @@ Thumbs.db
 /data/processed/
 /work/
 /outputs/
+.streamlit/secrets.toml
