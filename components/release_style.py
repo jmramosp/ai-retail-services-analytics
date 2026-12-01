@@ -15,7 +15,17 @@ _STYLE = """
   background: #0058A3;
   border-top: 5px solid #FFDA1A;
   border-radius: 0.75rem;
-  padding: clamp(0.85rem, 2vw, 1.5rem);
+  padding: clamp(0.65rem, 1.2vw, 1rem);
+  gap: 0.25rem !important;
+}
+.st-key-release_header h1 {
+  font-size: clamp(1.55rem, 3.2vw, 2.45rem);
+  line-height: 1.12;
+  padding: 0;
+  margin: 0;
+}
+.st-key-release_header p {
+  margin: 0;
 }
 .st-key-release_header h1, .st-key-release_header p,
 .st-key-release_header [data-testid="stCaptionContainer"] {
@@ -56,7 +66,8 @@ def apply_release_style():
 def release_header(title: str, context: str):
     """Render a consistent product heading and active context."""
     with st.container(key="release_header"):
-        st.caption("Retail & Services Analytics" if title != "Retail & Services Analytics" else f"Version {VERSION}")
+        if title == "Retail & Services Analytics":
+            st.caption(f"Version {VERSION}")
         st.title(title)
         st.write(context)
 

@@ -4,7 +4,7 @@ Retail & Services Analytics turns compatible source files into validated executi
 
 - Upload flexible CSV or XLSX, map headers, review field coverage and reuse mapping profiles.
 - Run validation, cleaning and reconciliation automatically, then open a currency-aware Executive Dashboard.
-- Explore Retail KPIs, sales, profitability, products, stores and calendar periods. Review quality, dictionary and lineage in Data Management.
+- Explore Retail KPIs, sales, profitability, products, stores and calendar periods. Review quality, dictionary and lineage under Advanced Settings.
 - Use the reconstructed blue and yellow design, with an explicit public-demo upload warning.
 - Launch locally or follow the Community Cloud checklist after approval.
 

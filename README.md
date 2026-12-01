@@ -85,6 +85,6 @@ The run produces quality reports, accepted and quarantined records, an analytica
 .\.venv\Scripts\python.exe -m streamlit run app.py --server.address 127.0.0.1
 ```
 
-Select **Use sample data** on Home or map CSV and XLSX uploads under **Data Upload**. Choose **Process Data & Generate Dashboard** to validate and open the executive view. Review any exclusions and reconciliation in **Data Management**.
+Select **Use sample data** on Home or map CSV and XLSX uploads under **Data Upload**. Choose **Process Data & Generate Dashboard** to validate and open the executive view. Review any exclusions and reconciliation under **Advanced Settings**.
 
-Use **Home**, **Data Upload** and **Executive Dashboard** for the Retail workflow. The sidebar groups Retail quality and metadata under **Data Management**, with Generic Analytics under **Advanced Analytics**.
+Use **Home**, **Data Upload** and **Executive Dashboard** for the Retail workflow. **Advanced Settings** provides Retail data tools and Generic Analytics.

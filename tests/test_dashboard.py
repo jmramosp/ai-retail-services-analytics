@@ -128,6 +128,11 @@ def test_executive_dashboard_shares_scope_and_keeps_currencies_separate(data):
     }
     next(widget for widget in app.multiselect if widget.label == "Country").select("France").run()
     assert [metric.value for metric in app.metric if metric.label == "Revenue"] == ["18.00 EUR"]
+    app.switch_page("app_pages/advanced_settings.py").run()
+    assert app.title[0].value == "Advanced Settings"
+    assert [page.title for page in app.session_state["navigation"].values()
+            if page.visibility == "visible"] == ["Home", "Data Upload", "Executive Dashboard", "Advanced Settings"]
+    assert not app.exception
     app.switch_page("app_pages/generic_upload.py").run()
     assert app.title[0].value == "Generic Data Upload"
     assert not any(widget.label == "Country" for widget in app.multiselect)

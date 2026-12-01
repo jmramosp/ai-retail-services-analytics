@@ -52,9 +52,7 @@ def home():
     st.page_link(st.session_state["navigation"]["upload"], label="Upload your data")
     st.page_link(st.session_state["navigation"]["quality"], label="Review data quality")
     st.page_link(st.session_state["navigation"]["executive"], label="Open Executive Dashboard")
-    with st.expander("Advanced Analytics"):
-        st.write("Explore independent datasets without the Retail schema.")
-        st.page_link(st.session_state["navigation"]["generic_upload"], label="Open Generic Data Upload")
+    st.page_link(st.session_state["navigation"]["advanced"], label="Open Advanced Settings")
 
 
 def upload_page():

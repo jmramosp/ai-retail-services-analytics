@@ -112,3 +112,9 @@
 - Verified 52 tests, identical Retail KPI and reconciliation output, five source hashes and local Streamlit startup. Corrected the historical operational record counts to 70,440 input and 69,940 accepted.
 - Exercised seven pages and the upload error state in isolated Edge and checked a 390 px viewport. Kept the actual screenshot evidence and recorded limitations.
 - Consolidated Cloud runtime dependencies, added the public demonstration upload notice, and documented licensing and metadata checks. External deployment and publication remain pending approval.
+
+## Final v1.0.0 UX refinement
+
+- Kept the existing release branch and processing path. Added one Advanced Settings index and hid its child routes from the primary menu while preserving direct access and session isolation.
+- Reduced executive header spacing without changing the blue and yellow palette, analytics, permissions or validation warnings.
+- Passed 52 pytest cases and verified the four menu items, advanced links, automatic processing and narrow rendering in Edge. Updated the release screenshots.

@@ -24,3 +24,7 @@ The screenshots show the blue header with a yellow accent, light background, car
 - [Monthly revenue and gross profit](design/executive-charts.png)
 - [Data Quality](design/data-quality-desktop.png)
 - [Narrow header](design/executive-narrow.png) and [narrow KPI cards](design/executive-narrow-cards.png)
+
+### Final navigation and spacing check
+
+On the final UX revision, all 52 pytest cases passed in 115.98 seconds. Edge confirmed exactly four visible navigation items and opened all four Retail management pages and Generic Data Upload from Advanced Settings. An alternate-header CSV processed automatically and opened the executive view with the expected EUR 20 revenue. The executive header measured approximately 79 px at 1440 px and 77 px at 390 px, with no horizontal document overflow at 390 px. The screenshots above were refreshed for this revision. [Advanced Settings](design/advanced-settings-desktop.png) shows the secondary tools.
