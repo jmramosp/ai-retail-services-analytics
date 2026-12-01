@@ -125,3 +125,5 @@
 - Reworked the README as a business case study and updated AGENTS.md to reflect the completed architecture and six Skills.
 - Added read-only Ubuntu CI with a Streamlit health smoke check and neutralized formula-like values in browser CSV exports. Preserved original data, pipeline files and calculations.
 - Reviewed author and committer privacy and documented MIT as a proposal. Left licensing, Git history, visibility and deployment unchanged.
+
+- Verified 53 local tests, a successful Ubuntu CI run, unchanged Retail artifacts and input hashes, 29 internal documentation links and final before/after screenshots.

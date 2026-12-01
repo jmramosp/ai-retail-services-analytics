@@ -36,7 +36,9 @@ _STYLE = """
 .st-key-release_header [data-testid="stText"] {
   margin-top: 0.3rem;
 }
-.st-key-release_header [data-testid="stText"] pre {
+.st-key-release_header [data-testid="stText"],
+.st-key-release_header [data-testid="stText"] *,
+.st-key-release_header [data-testid="stCaptionContainer"] * {
   color: #E5F0FA !important;
   white-space: pre-wrap;
   overflow-wrap: anywhere;

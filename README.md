@@ -43,7 +43,7 @@ Review exceptions and reconciliations in Advanced Settings. The dictionary disti
 Six Skills guide development and evidence review. Streamlit invokes deterministic Python functions such as load_table, validate_tables, clean_tables and calculate_kpis. AI assisted development. v1.0.0 has no runtime LLM or conversational assistant. [Skill workflow](docs/skill-workflow.md)
 
 ## Verified Results
-See [release verification](docs/RELEASE-VERIFICATION.md) for the executed tests, synthetic reconciliation and browser captures.
+The synthetic run reconciled **70,440 operational input records** to **69,940 accepted records**, with **49,729 accepted sales lines**, **100 duplicate sales lines** and **400 quarantined sales lines**. Retail KPIs matched the reference and the five original hashes were unchanged. **53 automated tests passed locally**. [Release verification](docs/RELEASE-VERIFICATION.md)
 
 ## Automated Testing and CI
 pytest covers ingestion, validation, reconciliation, metadata and Streamlit workflows. The [CI workflow](.github/workflows/ci.yml) runs these checks and a local Streamlit smoke test on Ubuntu with Python 3.12. See the PR for actual CI status.

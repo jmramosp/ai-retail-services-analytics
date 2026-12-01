@@ -28,3 +28,9 @@ The screenshots show the blue header with a yellow accent, light background, car
 ### Final navigation and spacing check
 
 On the final UX revision, all 52 pytest cases passed in 115.98 seconds. Edge confirmed exactly four visible navigation items and opened all four Retail management pages and Generic Data Upload from Advanced Settings. An alternate-header CSV processed automatically and opened the executive view with the expected EUR 20 revenue. The executive header measured approximately 79 px at 1440 px and 77 px at 390 px, with no horizontal document overflow at 390 px. The screenshots above were refreshed for this revision. [Advanced Settings](design/advanced-settings-desktop.png) shows the secondary tools.
+
+### Final audit rerun
+
+53 local pytest cases passed in 141.91 seconds, including the spreadsheet-safe export check. The separate Retail pipeline run revalidated all case-study record counts, the byte-identical KPI and reconciliation files, and the five input hashes. Ubuntu CI is tracked on the PR and does not deploy. Compare [before Home](design/home-before-desktop.png) and [after Home](design/home-desktop.png), and [before Executive Dashboard](design/header-before-desktop.png) and [after Executive Dashboard](design/executive-desktop.png).
+
+The final balanced executive header measured approximately 130 px at 1440 px and 122 px at 390 px. Edge confirmed the light subtitle color, no horizontal overflow at 390 px, the automatic CSV upload-to-dashboard flow and all five advanced destinations checked. GitHub Actions run 46611312583 completed successfully on Ubuntu with the test suite and the Streamlit health check. This did not deploy to Community Cloud.
