@@ -1,7 +1,9 @@
 # Retail & Services Analytics
 
 ## Project Overview
-An **Automated Retail Business Intelligence & Reporting Platform** for turning compatible CSV and Excel files into a validated executive dashboard. The portfolio sample is synthetic and unaffiliated with IKEA.
+An **Automated Retail Business Intelligence & Reporting Platform** for turning compatible CSV and Excel files into a validated executive dashboard.
+
+This is an independent portfolio project. All datasets are synthetic and do not represent actual IKEA business data. This project is not affiliated with, endorsed by, or sponsored by IKEA.
 
 ## Business Need
 Retail teams need repeatable financial reporting with enough evidence to explain which records were accepted, rejected or excluded.
@@ -61,7 +63,7 @@ python -m venv .venv
 Open Home and choose **Use sample data**, or upload supported data. [User guide](docs/dashboard.md)
 
 ## Deployment
-The proposed Community Cloud configuration uses the root app.py and Python 3.12. The hosted deployment requires approval. [Deployment guide](docs/DEPLOYMENT.md)
+The [v1.0.0 release](https://github.com/jmramosp/ai-retail-services-analytics/releases/tag/v1.0.0) is public on GitHub. Try the [hosted Streamlit demo](https://retail-services-analytics.streamlit.app/) with synthetic or anonymized test data. [Deployment guide](docs/DEPLOYMENT.md)
 
 ## Known Limitations
 Rectangular input tables are required. Excel formulas use cached values. Growth and units sold require approved business policies. The local demo lacks production authentication. Only upload synthetic or anonymized test data to a public demo.
@@ -71,7 +73,7 @@ A future assistant could interpret questions against the validated metadata and 
 
 ## License
 
-[MIT](LICENSE) applies to the project code and documentation authored by Jose Ramos. The supplied synthetic datasets and generator in `data/`, dashboard screenshot images in `docs/design/`, and third-party material are outside this grant. Dependencies retain their respective licenses. See the [redistribution review](docs/SECURITY-REVIEW.md#redistribution-review) for the status of the bundled assets.
+[MIT](LICENSE) applies to the project code and documentation authored by Jose Ramos. The supplied synthetic datasets and generator in `data/`, dashboard screenshot images in `docs/design/`, and third-party material are outside this grant. Dependencies retain their respective licenses. See the [redistribution review](docs/SECURITY-REVIEW.md#redistribution-review) for the separate owner authorization covering the bundled assets.
 
 ## Author
 **JRAMOSP** — BI & Data Engineering | Microsoft Certified. [GitHub](https://github.com/jmramosp) · [Website](https://www.jmramosp.com)

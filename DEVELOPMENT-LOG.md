@@ -133,3 +133,10 @@
 - Applied the owner's MIT approval to their code and documentation. Kept the supplied data bundle, screenshot images and third-party material outside the grant pending asset-specific confirmation.
 - Reviewed the generator, its accompanying README and the screenshot evidence. Recorded the outstanding asset permissions in the security review and publication checklist.
 - Configured the verified GitHub noreply address in the release clone. Existing commit metadata remains in Git history.
+
+## Post-release maintenance
+
+- Verified the public GitHub release and kept its tag intact. Recorded the owner-supplied Streamlit URL and asset redistribution authorization.
+- Aligned the Codespaces image with Python 3.12 and restored Streamlit's default CORS and XSRF protections. The Microsoft registry serves the selected image, and the installed Streamlit runtime reports both defaults as enabled.
+- Used the owner's independence and synthetic-data notice verbatim on Home and in the README.
+- Verified the hosted workflow in Edge with a two-row synthetic CSV. The dashboard opened after processing, the country filter changed revenue as expected, and all five Advanced Settings destinations opened. Local Python 3.12 checks passed, including pip check, pytest (53 tests) and the Streamlit health smoke test.

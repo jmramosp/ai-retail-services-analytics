@@ -41,7 +41,7 @@ def _activate(uploads=None, mappings=None, *, mode="related", currency=""):
 def home():
     release_header("Retail & Services Analytics", "From source files to a validated executive dashboard.")
     st.write("Validate business data, reconcile records and explore sales and profitability.")
-    st.caption("The sample is synthetic. This project is independent of and unaffiliated with IKEA.")
+    st.caption("This is an independent portfolio project. All datasets are synthetic and do not represent actual IKEA business data. This project is not affiliated with, endorsed by, or sponsored by IKEA.")
     st.markdown("**1. Choose a dataset**  ·  **2. Process your data**  ·  **3. Explore the dashboard**")
     st.write("Start with the sample or upload CSV and XLSX files. Related tables support the full sample schema. Single-table data supports metrics available from its mapped fields.")
     active = st.session_state.get("dataset")
