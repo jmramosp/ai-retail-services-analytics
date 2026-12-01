@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.0.0 — proposed release
+
+- Added MIT terms for owner-authored code and documentation and recorded the public redistribution status of bundled assets.
+- Restored the blue and yellow Retail visual system with a reporting header, aligned KPI cards, compact charts and a dataset quality summary.
+- Preserved the validated Retail pipeline and six Skills, with Generic Analytics as a secondary workspace.
+- Simplified the menu to four destinations and compacted the Retail header. and documented local and Community Cloud readiness, visual acceptance and publication risks.
 ## Unreleased
 
 ### Added
@@ -31,3 +37,5 @@
 - Added a unified Retail Executive Dashboard with shared filters, currency-scoped highlights, rankings and calendar-period analysis.
 
 - Grouped Retail tools under Data Management and moved Generic tools to secondary Advanced Analytics navigation.
+
+- Balanced the responsive header, hardened spreadsheet CSV downloads and added Ubuntu CI with a Streamlit smoke test.

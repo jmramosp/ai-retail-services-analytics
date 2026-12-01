@@ -7,7 +7,7 @@ From the repository root, with Python 3.12:
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements-dashboard.txt -r requirements-dev.txt
-.\.venv\Scripts\python.exe -m streamlit run app.py
+.\.venv\Scripts\python.exe -m streamlit run app.py --server.address 127.0.0.1
 ```
 
 Open the local address shown in the terminal. Use **Home → Use sample data** for the bundled synthetic case. **Data Upload** accepts configurable CSV formats and explicitly selected XLSX sheets. Each file is limited to 20 MiB, the combined upload to 40 MiB, and an expanded XLSX workbook to 100 MiB. Excel formulas use cached cell values.
@@ -46,9 +46,9 @@ Tests cover upload and mapping, XLSX sheet selection, failed replacement, sessio
 
 ## Retail and Generic Analytics
 
-Retail is the primary workflow. Use **Advanced Analytics** in the sidebar to open the domain-neutral workspace. Retail and Generic pages retain separate active datasets during the session.
+Retail is the primary workflow. Open **Advanced Settings** and choose a tool under **Generic Analytics** to use the domain-neutral workspace. Retail and Generic pages retain separate active datasets during the session.
 
-**Data Management** groups Retail quality, dictionary, lineage and explorer pages. Generic quality, explorer, charts, dictionary and lineage live under **Advanced Analytics**. Retail filters are preserved when visiting advanced pages. Both upload workflows use the shared reader options: encoding, delimiter, header row and numeric locale. XLSX uses explicit worksheet selection. In Generic mode, select multiple sheets or files to load each rectangle as an independent table. Export the Data Dictionary when you need to retain descriptions and confirmations. See [Data Dictionary and column lineage](metadata.md) for the schema and export policy.
+**Advanced Settings** offers Retail data quality, dictionary, lineage and explorer links, followed by Generic upload, quality, explorer, charts, dictionary and lineage. Retail filters are preserved when visiting advanced pages. Both upload workflows use the shared reader options: encoding, delimiter, header row and numeric locale. XLSX uses explicit worksheet selection. In Generic mode, select multiple sheets or files to load each rectangle as an independent table. Export the Data Dictionary when you need to retain descriptions and confirmations. See [Data Dictionary and column lineage](metadata.md) for the schema and export policy.
 
 **Generic Data Quality** shows profiles, exact duplicates, missing and distinct values, numeric distributions and category or date counts. **Generic Data Explorer** provides column selection, text filters, sorting and CSV export. **Dynamic Chart Builder** accepts bar, line, scatter, histogram, box, table and KPI-card displays. Grouped charts and KPI cards support sum, count, distinct count, average, minimum, maximum and median. Use date granularity on date dimensions. For numerical aggregates, confirm compatible units and optionally select a currency or unit column. Mixed units must be grouped separately and rows without unit labels cannot enter that aggregate. Generic analysis applies no Retail business rules or inferred joins.
 

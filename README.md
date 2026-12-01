@@ -1,63 +1,77 @@
-# AI Retail & Services Analytics
+# Retail & Services Analytics
 
-A portfolio project for IKEA-inspired retail and service operations across Europe. The supplied datasets are synthetic. This project is independent of and unaffiliated with IKEA.
+## Project Overview
+An **Automated Retail Business Intelligence & Reporting Platform** for turning compatible CSV and Excel files into a validated executive dashboard. The portfolio sample is synthetic and unaffiliated with IKEA.
 
-Phase 1 profiles the five supplied CSVs and documents their schema and relationships. Phase 2 provides reusable Codex Skills. Phase 3 adds the local Python processing and analytics pipeline. Phase 4 adds an interactive local Streamlit dashboard.
+## Business Need
+Retail teams need repeatable financial reporting with enough evidence to explain which records were accepted, rejected or excluded.
 
-## Repository layout
+## Business Problem
+Inconsistent headers, missing prices, duplicate transactions and broken references can distort dashboard totals. Uploads also vary in encoding, delimiter and worksheet structure.
 
-| Path | Purpose |
-| --- | --- |
-| `data/raw/` | Project source CSVs, preserved byte for byte |
-| `data/source/` | Original dataset README and generator retained for provenance |
-| `docs/` | Dataset inventory, data model and V1.0 implementation plan |
-| `src/` | Python processing and analytics modules |
-| `tests/` | Automated component and pipeline tests |
-| `.agents/skills/` | Reusable Codex Skills and supporting references |
+## Implemented Solution
+The application maps compatible files into a Retail data contract, validates and reconciles the results, and opens an executive dashboard. Generic Analytics remains available under Advanced Settings.
 
-## Invoke a Skill
+## Executive Dashboard Preview
+![Executive Dashboard with synthetic Retail data](docs/design/executive-desktop.png)
 
-Open the repository in Codex. Mention the Skill by name and provide the input, output directory and relevant configuration. The [Codex skill discovery guide](https://developers.openai.com/blog/skills-agents-sdk) describes repository-local Skills.
+## Business Workflow
+**Data Upload → Process Data & Generate Dashboard → Executive Dashboard.** Review mapping suggestions and confirm the source settings before processing. A failed replacement leaves the active dataset available.
 
-| Skill | Example request |
-| --- | --- |
-| [Data dictionary](.agents/skills/data-dictionary/SKILL.md) | `$data-dictionary Generate a dictionary for the Orders worksheet and export JSON for review.` |
-| [Data quality](.agents/skills/data-quality/SKILL.md) | `$data-quality Profile sales.xlsx, sheet Sales. Check Order ID completeness and write to outputs/quality.` |
-| [Data cleaning](.agents/skills/data-cleaning/SKILL.md) | `$data-cleaning Map Order ID to order_id in sales.xlsx and log invalid records in outputs/clean.` |
-| [Retail analytics](.agents/skills/retail-analytics/SKILL.md) | `$retail-analytics Calculate monthly revenue from validated lines by currency and save to outputs/kpis.` |
-| [Executive report](.agents/skills/executive-report/SKILL.md) | `$executive-report Summarize verified KPI and quality evidence in outputs/brief.` |
-| [GitHub documentation](.agents/skills/github-documentation/SKILL.md) | `$github-documentation Draft a README from verified repository evidence in outputs/readme-review.` |
+## Technical Architecture
+```mermaid
+flowchart LR
+  A[CSV or XLSX] --> B[Reader and schema mapping]
+  B --> C[Validate, clean and reconcile]
+  C --> D[Currency-scoped KPIs]
+  C --> E[Quality, dictionary and lineage]
+  D --> F[Streamlit executive dashboard]
+  E --> F
+```
+Python 3.12, Pandas and openpyxl process data locally. Streamlit and Plotly render the interface.
 
-## Documentation
+## Data Engineering Pipeline
+The pipeline profiles inputs, validates keys and values, separates duplicates and rejected records, checks join cardinality and produces reconciled facts. [Pipeline guide](docs/python-pipeline.md)
 
-- [Interactive dashboard](docs/dashboard.md)
-- [Data Dictionary and column lineage](docs/metadata.md)
-- [Data dictionary](docs/data-dictionary.md)
-- [Data model](docs/data-model.md)
-- [Skill workflow and integration contracts](docs/skill-workflow.md)
-- [V1.0 implementation plan](docs/v1-implementation-plan.md)
-- [Development log](DEVELOPMENT-LOG.md)
-- [Changelog](CHANGELOG.md)
+## Data Model and KPIs
+Retail supports one transaction table or related sales lines, orders, items and stores. Financial outputs remain separated by transaction currency. [Model and field coverage](docs/data-model.md)
 
-## Python ingestion, profiling and validation
+## Data Quality and Governance
+Review exceptions and reconciliations in Advanced Settings. The dictionary distinguishes observed, inferred and confirmed metadata. [Metadata and lineage](docs/metadata.md) · [Security review](docs/SECURITY-REVIEW.md)
 
-Checkpoint 3.2 adds a local CSV and XLSX reader and a descriptive profiling command. Checkpoint 3.3 adds configurable quality checks and a row-level issue ledger. See [Python pipeline](docs/python-pipeline.md) for setup, execution and test instructions.
+## Skill Engineering
+Six Skills guide development and evidence review. Streamlit invokes deterministic Python functions such as load_table, validate_tables, clean_tables and calculate_kpis. AI assisted development. v1.0.0 has no runtime LLM or conversational assistant. [Skill workflow](docs/skill-workflow.md)
 
-## Run the full local pipeline
+## Verified Results
+The synthetic run reconciled **70,440 operational input records** to **69,940 accepted records**, with **49,729 accepted sales lines**, **100 duplicate sales lines** and **400 quarantined sales lines**. Retail KPIs matched the reference and the five original hashes were unchanged. **53 automated tests passed locally**. [Release verification](docs/RELEASE-VERIFICATION.md)
+
+## Automated Testing and CI
+pytest covers ingestion, validation, reconciliation, metadata and Streamlit workflows. The [CI workflow](.github/workflows/ci.yml) runs these checks and a local Streamlit smoke test on Ubuntu with Python 3.12. See the PR for actual CI status.
+
+## Installation
+From the repository root with Python 3.12:
 
 ```powershell
-.\.venv\Scripts\python.exe -m src.pipeline --config config/retail_synthetic.json --output-dir outputs/pipeline-review
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe -m streamlit run app.py --server.address 127.0.0.1
 ```
 
-The run produces quality reports, accepted and quarantined records, an analytical fact, KPIs and reconciliation evidence. See [Python pipeline](docs/python-pipeline.md) for installation, tests and limitations.
+Open Home and choose **Use sample data**, or upload supported data. [User guide](docs/dashboard.md)
 
-## Launch the dashboard
+## Deployment
+The proposed Community Cloud configuration uses the root app.py and Python 3.12. The hosted deployment requires approval. [Deployment guide](docs/DEPLOYMENT.md)
 
-```powershell
-.\.venv\Scripts\python.exe -m pip install -r requirements-dashboard.txt
-.\.venv\Scripts\python.exe -m streamlit run app.py
-```
+## Known Limitations
+Rectangular input tables are required. Excel formulas use cached values. Growth and units sold require approved business policies. The local demo lacks production authentication. Only upload synthetic or anonymized test data to a public demo.
 
-Select **Use sample data** on Home or map CSV and XLSX uploads under **Data Upload**. Choose **Process Data & Generate Dashboard** to validate and open the executive view. Review any exclusions and reconciliation in **Data Management**.
+## Future Roadmap
+A future assistant could interpret questions against the validated metadata and analytical functions. [V1 plan](docs/v1-implementation-plan.md) · [Release notes](docs/RELEASE-v1.0.0.md)
 
-Use **Home**, **Data Upload** and **Executive Dashboard** for the Retail workflow. The sidebar groups Retail quality and metadata under **Data Management**, with Generic Analytics under **Advanced Analytics**.
+## License
+
+[MIT](LICENSE) applies to the project code and documentation authored by Jose Ramos. The supplied synthetic datasets and generator in `data/`, dashboard screenshot images in `docs/design/`, and third-party material are outside this grant. Dependencies retain their respective licenses. See the [redistribution review](docs/SECURITY-REVIEW.md#redistribution-review) for the status of the bundled assets.
+
+## Author
+**JRAMOSP** — BI & Data Engineering | Microsoft Certified. [GitHub](https://github.com/jmramosp) · [Website](https://www.jmramosp.com)

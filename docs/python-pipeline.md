@@ -23,7 +23,7 @@ The data-quality Skill guides what the profile records. The github-documentation
 
 ## Checkpoint verification
 
-Nine pytest cases passed. The synthetic run profiled 70,540 records across four tables. Sales lines had 100 exact repeats beyond the first occurrence, 200 rows in repeated line ID groups and 100 missing prices. All five source hashes matched before and after the run.
+Nine pytest cases passed. The synthetic run profiled 70,440 records across four tables. Sales lines had 100 exact repeats beyond the first occurrence, 200 rows in repeated line ID groups and 100 missing prices. All five source hashes matched before and after the run.
 
 ## Data quality validation
 

@@ -34,13 +34,13 @@
 - Used the standard CSV reader to retain original field text and reject ragged records. Used openpyxl in read-only mode for explicit worksheets and preserved the stored cell types.
 - Fingerprinted the exact bytes used for parsing. Indexed data records by one-based ordinal and kept descriptive findings separate from Phase 3.3 scoring and validation.
 - Reserved a fresh output directory per run. Kept the clean reference outside operational input and recorded reproducible commands in docs/python-pipeline.md.
-- Ran nine pytest cases successfully. Profiled 70,540 operational records across four tables. Sales lines had 100 exact repeats, 200 rows belonging to repeated key groups and 100 missing prices. Verified all five raw SHA-256 hashes before and after the run.
+- Ran nine pytest cases successfully. Profiled 70,440 operational records across four tables. Sales lines had 100 exact repeats, 200 rows belonging to repeated key groups and 100 missing prices. Verified all five raw SHA-256 hashes before and after the run.
 
 ## 2026-11-25 — Phase 3.3 data quality validation
 
 - Implemented the data-quality Skill contract with declared field, domain and relationship checks. Recorded exact copies, repeated key membership and conflicting key groups separately.
 - Evaluated checks on suitable row populations and preserved blocked and skipped coverage. Used the existing synthetic business rules and kept date bounds available as configuration rather than assuming the observed date coverage is a business limit.
-- Verified 14 pytest cases and profiled quality on all 70,540 operational records. Recorded 400 errors, 100 warnings and 200 informational entries, with 500 failed scored evaluations and no blocked checks. The five original file hashes matched before and after execution.
+- Verified 14 pytest cases and profiled quality on all 70,440 operational records. Recorded 400 errors, 100 warnings and 200 informational entries, with 500 failed scored evaluations and no blocked checks. The five original file hashes matched before and after execution.
 
 ## 2026-11-25 — Phase 3.4 to 3.8 implementation and review
 
@@ -105,3 +105,31 @@
 - Found one distinct non-noreply author address and a simulated Windows path in a test fixture. Found no matching tracked credential patterns, environment files or run output files. Kept visibility and history unchanged.
 - Documented session and temporary-file handling, and distinguished aggregate review artifacts from exports containing source values, metadata or diagnostic paths.
 - Passed all 52 pytest cases. Verified byte-identical Retail KPI and reconciliation files against the Phase 3 baseline and matched all five documented source SHA-256 digests before and after the run.
+
+## 2026-12-01 — v1.0.0 release preparation
+
+- Reconstructed the requested blue and yellow design after checking reachable Git history for visual assets. Kept the analytical pipeline and six Skills intact.
+- Verified 52 tests, identical Retail KPI and reconciliation output, five source hashes and local Streamlit startup. Corrected the historical operational record counts to 70,440 input and 69,940 accepted.
+- Exercised seven pages and the upload error state in isolated Edge and checked a 390 px viewport. Kept the actual screenshot evidence and recorded limitations.
+- Consolidated Cloud runtime dependencies, added the public demonstration upload notice, and documented licensing and metadata checks. External deployment and publication remain pending approval.
+
+## Final v1.0.0 UX refinement
+
+- Kept the existing release branch and processing path. Added one Advanced Settings index and hid its child routes from the primary menu while preserving direct access and session isolation.
+- Reduced executive header spacing without changing the blue and yellow palette, analytics, permissions or validation warnings.
+- Passed 52 pytest cases and verified the four menu items, advanced links, automatic processing and narrow rendering in Edge. Updated the release screenshots.
+
+## Final v1.0.0 audit remediation
+
+- Balanced the blue header with more internal space, a separate context line and no heading anchor. Kept uploaded context as plain text.
+- Reworked the README as a business case study and updated AGENTS.md to reflect the completed architecture and six Skills.
+- Added read-only Ubuntu CI with a Streamlit health smoke check and neutralized formula-like values in browser CSV exports. Preserved original data, pipeline files and calculations.
+- Reviewed author and committer privacy and documented MIT as a proposal. Left licensing, Git history, visibility and deployment unchanged.
+
+- Verified 53 local tests, a successful Ubuntu CI run, unchanged Retail artifacts and input hashes, 29 internal documentation links and final before/after screenshots.
+
+## Release licensing and Git identity
+
+- Applied the owner's MIT approval to their code and documentation. Kept the supplied data bundle, screenshot images and third-party material outside the grant pending asset-specific confirmation.
+- Reviewed the generator, its accompanying README and the screenshot evidence. Recorded the outstanding asset permissions in the security review and publication checklist.
+- Configured the verified GitHub noreply address in the release clone. Existing commit metadata remains in Git history.

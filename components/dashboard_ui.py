@@ -3,6 +3,7 @@ import pandas as pd
 import plotly.express as px
 import streamlit as st
 
+from components.release_style import BLUE, INK, MUTED
 from services.dashboard_data import available_dimensions, filter_fact, metrics
 
 LABELS = {"reporting_period": "Period", "item_type": "Product or service", "item_id": "Item", "store_id": "Store",
@@ -88,7 +89,11 @@ def render_chart(frame, dimension, metric, *, trend=False, limit=None):
         chart = method(group, x="segment", y="plot_value",
                        labels={"segment": label(dimension), "plot_value": label(metric)},
                        title=f"{label(metric)} by {label(dimension).lower()} · {currency}",
-                       color_discrete_sequence=["#087F78"])
+                       color_discrete_sequence=[BLUE])
+        chart.update_layout(height=315, margin=dict(l=12, r=12, t=52, b=24),
+                            font_color=INK, paper_bgcolor="#FFFFFF", plot_bgcolor="#FFFFFF",
+                            xaxis_tickfont_color=MUTED, yaxis_tickfont_color=MUTED)
+        chart.update_yaxes(gridcolor="#E2E8F0")
         if metric == "gross_margin":
             chart.update_yaxes(tickformat=".0%")
         st.plotly_chart(chart, width="stretch")

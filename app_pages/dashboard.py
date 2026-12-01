@@ -11,6 +11,8 @@ import streamlit as st
 from openpyxl.utils.exceptions import InvalidFileException
 
 from components.reader_controls import reader_controls
+from services.safe_exports import spreadsheet_safe_csv
+from components.release_style import BLUE, NEGATIVE, POSITIVE, YELLOW, demo_notice, release_header
 from components.dashboard_ui import chart_data, kpi_cards, label, render_chart, reset_filters
 from services.dashboard_data import (
     Upload, decode_mapping_profile, encode_mapping_profile, metrics, missing_retail_kpi_inputs,
@@ -37,7 +39,7 @@ def _activate(uploads=None, mappings=None, *, mode="related", currency=""):
 
 
 def home():
-    st.title("Retail & Services Analytics")
+    release_header("Retail & Services Analytics", "From source files to a validated executive dashboard.")
     st.write("Validate business data, reconcile records and explore sales and profitability.")
     st.caption("The sample is synthetic. This project is independent of and unaffiliated with IKEA.")
     st.markdown("**1. Choose a dataset**  ·  **2. Process your data**  ·  **3. Explore the dashboard**")
@@ -51,13 +53,12 @@ def home():
     st.page_link(st.session_state["navigation"]["upload"], label="Upload your data")
     st.page_link(st.session_state["navigation"]["quality"], label="Review data quality")
     st.page_link(st.session_state["navigation"]["executive"], label="Open Executive Dashboard")
-    with st.expander("Advanced Analytics"):
-        st.write("Explore independent datasets without the Retail schema.")
-        st.page_link(st.session_state["navigation"]["generic_upload"], label="Open Generic Data Upload")
+    st.page_link(st.session_state["navigation"]["advanced"], label="Open Advanced Settings")
 
 
 def upload_page():
-    st.title("Data Upload")
+    release_header("Data Upload", "Map source columns and process your Retail data.")
+    demo_notice()
     st.caption("CSV reader settings support multiple encodings and delimiters. XLSX requires a worksheet. Maximum 20 MiB per file and 40 MiB per run.")
     layout = st.radio("Dataset layout", ("Single transaction table", "Four related tables"), horizontal=True)
     mode = "single" if layout.startswith("Single") else "related"
@@ -194,7 +195,7 @@ def _dataset():
 
 
 def quality_page():
-    st.title("Data Quality")
+    release_header("Data Quality", "Review coverage, exclusions and reconciliation.")
     dataset = _dataset()
     if dataset is None:
         return
@@ -208,7 +209,7 @@ def quality_page():
               help="Passed eligible row-by-rule evaluations divided by all eligible scored evaluations.")
     st.dataframe(counts, width="stretch")
     chart = px.bar(counts.reset_index(), x="Table", y=["input", "accepted"], barmode="group",
-                   title="Original versus accepted records")
+                   title="Original versus accepted records", color_discrete_sequence=[BLUE, YELLOW])
     st.plotly_chart(chart, width="stretch")
     issues = pd.read_csv(BytesIO(dataset.reports["quality-issues.csv"]),
                          dtype=str, keep_default_na=False)
@@ -231,12 +232,20 @@ def quality_page():
         st.json(dataset.reconciliation["financial_by_currency"])
     choices = sorted(dataset.reports)
     artifact = st.selectbox("Report or quarantine export", choices)
-    st.download_button("Download selected export", dataset.reports[artifact], file_name=artifact.split("/")[-1])
+    st.download_button("Download selected export", (spreadsheet_safe_csv(dataset.reports[artifact]) if artifact.endswith(".csv") else dataset.reports[artifact]), file_name=artifact.split("/")[-1])
 
 
 def executive_dashboard(frame, basket_scope):
     """Show the business views over one shared Retail scope."""
-    st.title("Executive Dashboard")
+    active = st.session_state.get("dataset")
+    currencies = sorted({str(currency) for currency in frame["currency"].dropna()}) if "currency" in frame else []
+    dates = frame["order_date"].dropna() if "order_date" in frame else pd.Series(dtype="datetime64[ns]")
+    context = [active.name if active is not None else "No dataset selected"]
+    if not dates.empty:
+        context.append(f"{dates.min():%d %b %Y} to {dates.max():%d %b %Y}")
+    if currencies:
+        context.append(", ".join(currencies))
+    release_header("Executive Dashboard", " | ".join(context))
     dataset = _dataset()
     if dataset is None or not _analysis_context(dataset, frame):
         return
@@ -245,8 +254,10 @@ def executive_dashboard(frame, basket_scope):
                         "Products & Stores", "Time Analysis"), horizontal=True)
     if section == "Executive Overview":
         results = metrics(frame, basket_scope=basket_scope)
-        _executive_summary(frame, results)
+        _quality_overview(dataset)
         _overview(frame, basket_scope, results)
+        with st.expander("Performance highlights"):
+            _executive_summary(frame, results)
     elif section in ("Sales Performance", "Profitability"):
         _segment_analysis(section, frame, basket_scope)
     elif section == "Products & Stores":
@@ -300,13 +311,29 @@ def _executive_summary(frame, results):
             st.text(f"{row.currency} {caption}: {shown}{extra} ({highest:,.2f}).")
 
 
+def _quality_overview(dataset):
+    counts = dataset.reconciliation["record_counts"]
+    accepted = sum(row["accepted"] for row in counts.values())
+    quarantine = sum(row["quarantine"] for row in counts.values())
+    duplicates = sum(row["duplicates"] for row in counts.values())
+    status_color = NEGATIVE if quarantine else POSITIVE
+    st.markdown(
+        f"**Dataset quality** · {accepted:,} accepted · {duplicates:,} duplicates excluded · "
+        f":{('red' if status_color == NEGATIVE else 'green')}[{quarantine:,} quarantined]"
+    )
+    st.page_link(st.session_state["navigation"]["quality"], label="Review data quality")
+
+
 def _overview(frame, basket_scope, results):
-    kpi_cards(frame, basket_scope, results=results)
+    with st.container(key="retail_kpis"):
+        kpi_cards(frame, basket_scope, results=results)
     left, right = st.columns(2)
     with left:
         render_chart(frame, "month", "revenue", trend=True)
         render_chart(frame, "country", "revenue", limit=10)
+        render_chart(frame, "store_id", "revenue", limit=10)
     with right:
+        render_chart(frame, "month", "gross_profit", trend=True)
         render_chart(frame, "item_type", "revenue")
         render_chart(frame, "category", "gross_profit", limit=10)
     st.caption("Units sold is unavailable until the treatment of returns and services is defined.")
@@ -404,10 +431,10 @@ def explorer(frame):
         st.info("No matching records.")
         return
     st.dataframe(records, hide_index=True, width="stretch")
-    st.download_button("Download filtered CSV", records.to_csv(index=False), "filtered.csv", "text/csv")
+    st.download_button("Download filtered CSV", spreadsheet_safe_csv(records.to_csv(index=False)), "filtered.csv", "text/csv")
     if target == names[0]:
         _, basket_scope = st.session_state["analysis_scope"]
         results = metrics(frame, basket_scope=basket_scope)
         results["filter_scope"] = json.dumps(st.session_state.get("filter_scope", {}), sort_keys=True)
-        st.download_button("Download dashboard KPIs", results.to_csv(index=False),
+        st.download_button("Download dashboard KPIs", spreadsheet_safe_csv(results.to_csv(index=False)),
                            "dashboard-kpis.csv", "text/csv", help="Uses global filters before table search.")
